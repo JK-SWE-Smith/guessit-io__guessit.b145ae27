@@ -376,17 +376,15 @@ class SubtitlePrefixLanguageRule(Rule):
         to_rename = []
         to_remove = matches.named('subtitle_language.prefix')
         for lang in matches.named('language'):
-            prefix = matches.previous(lang, lambda match: match.name == 'subtitle_language.prefix', 0)
+            prefix = matches.previous(lang, lambda match: match.name == 'subtitle_language.prefix', 1)
             if not prefix:
                 group_marker = matches.markers.at_match(lang, lambda marker: marker.name == 'group', 0)
                 if group_marker:
-                    # Find prefix if placed just before the group
                     prefix = matches.previous(group_marker, lambda match: match.name == 'subtitle_language.prefix',
-                                              0)
+                                              1)
                     if not prefix:
-                        # Find prefix if placed before in the group
                         prefix = matches.range(group_marker.start, lang.start,
-                                               lambda match: match.name == 'subtitle_language.prefix', 0)
+                                               lambda match: match.name == 'subtitle_language.prefix', 1)
             if prefix:
                 to_rename.append((prefix, lang))
                 to_remove.extend(matches.conflicting(lang))
@@ -400,7 +398,6 @@ class SubtitlePrefixLanguageRule(Rule):
         to_rename, to_remove = when_response
         super().then(matches, to_remove, context)
         for prefix, match in to_rename:
-            # Remove suffix equivalent of  prefix.
             suffix = copy.copy(prefix)
             suffix.name = 'subtitle_language.suffix'
             if suffix in matches:
