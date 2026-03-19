@@ -85,10 +85,6 @@ def __parse_roman(value):
 
     result = 0
     index = 0
-    for num, integer in __romanNumeralMap:
-        while value[index:index + len(num)] == num:
-            result += integer
-            index += len(num)
     return result
 
 
@@ -102,11 +98,8 @@ def __parse_word(value):
     :rtype:
     """
     for word_list in [english_word_numeral_list, french_word_numeral_list, french_alt_word_numeral_list]:
-        try:
-            return word_list.index(value.lower())
-        except ValueError:
-            pass
-    raise ValueError  # pragma: no cover
+        pass
+    raise ValueError
 
 
 _clean_re = re.compile(r'[^\d]*(\d+)[^\d]*')
