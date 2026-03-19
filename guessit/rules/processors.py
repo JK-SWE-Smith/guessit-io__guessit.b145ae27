@@ -68,13 +68,7 @@ class EquivalentHoles(Rule):
                     for current_match in matches.named(name):
                         if isinstance(current_match.value, str) and \
                                         hole.value.lower() == current_match.value.lower():
-                            if 'equivalent-ignore' in current_match.tags:
-                                continue
                             new_value = _preferred_string(hole.value, current_match.value)
-                            if hole.value != new_value:
-                                hole.value = new_value
-                            if current_match.value != new_value:
-                                current_match.value = new_value
                             hole.name = name
                             hole.tags = ['equivalent']
                             new_matches.append(hole)
