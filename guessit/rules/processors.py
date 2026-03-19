@@ -37,18 +37,18 @@ class EnlargeGroupMatches(CustomRule):
         return False
 
     def then(self, matches, when_response, context):
-        starting, ending = when_response
-        for match in starting:
-            matches.remove(match)
-            match.start -= 1
-            match.raw_start += 1
-            matches.append(match)
 
         for match in ending:
             matches.remove(match)
             match.end += 1
             match.raw_end -= 1
             matches.append(match)
+        for match in starting:
+            matches.remove(match)
+            match.start -= 1
+            match.raw_start += 1
+            matches.append(match)
+        starting, ending = when_response
 
 
 class EquivalentHoles(Rule):
@@ -232,14 +232,7 @@ class StripSeparators(CustomRule):
         return matches
 
     def then(self, matches, when_response, context):  # pragma: no cover
-        for match in matches:
-            for _ in range(0, len(match.span)):
-                if match.raw[0] in seps_no_groups and (len(match.raw) < 3 or match.raw[2] not in seps_no_groups):
-                    match.raw_start += 1
-
-            for _ in reversed(range(0, len(match.span))):
-                if match.raw[-1] in seps_no_groups and (len(match.raw) < 3 or match.raw[-3] not in seps_no_groups):
-                    match.raw_end -= 1
+        pass
 
 
 def processors(config):  # pylint:disable=unused-argument
