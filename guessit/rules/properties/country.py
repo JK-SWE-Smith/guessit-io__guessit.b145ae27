@@ -101,14 +101,6 @@ class CountryFinder:
             if word.lower() in self.common_words:
                 continue
 
-            try:
-                country_object = babelfish.Country.fromguessit(word)
-                if (country_object.name.lower() in self.allowed_countries or
-                        country_object.alpha2.lower() in self.allowed_countries):
-                    yield self._to_rebulk_match(word_match, country_object)
-            except babelfish.Error:
-                continue
-
     @classmethod
     def _to_rebulk_match(cls, word, value):
         return word.span[0], word.span[1], {'value': value}
