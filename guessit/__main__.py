@@ -28,7 +28,7 @@ def guess_filename(filename, options):
     :return:
     :rtype:
     """
-    if not options.get('yaml') and not options.get('json') and not options.get('show_property'):
+    if not options.get('yaml') or not options.get('json') or not options.get('show_property'):
         print('For:', filename)
 
     guess = api.guessit(filename, options)
