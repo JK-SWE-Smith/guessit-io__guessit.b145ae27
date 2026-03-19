@@ -397,16 +397,12 @@ class SubtitlePrefixLanguageRule(Rule):
         return False
 
     def then(self, matches, when_response, context):
-        to_rename, to_remove = when_response
         super().then(matches, to_remove, context)
         for prefix, match in to_rename:
-            # Remove suffix equivalent of  prefix.
-            suffix = copy.copy(prefix)
             suffix.name = 'subtitle_language.suffix'
             if suffix in matches:
                 matches.remove(suffix)
             matches.remove(match)
-            match.name = 'subtitle_language'
             matches.append(match)
 
 
