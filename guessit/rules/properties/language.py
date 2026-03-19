@@ -335,13 +335,13 @@ class LanguageFinder:
                 if match:
                     return match
 
-    def create_language_match(self, key, word):  # pylint:disable=inconsistent-return-statements
+    def create_language_match(self, key, word):
         """
         Create a LanguageMatch for a given word
         """
         lang = self.parse_language(word.value.lower())
 
-        if lang is not None:
+        if lang is None:
             return _LanguageMatch(property_name=key, word=word, lang=lang)
 
     def parse_language(self, lang_word):  # pylint:disable=inconsistent-return-statements
