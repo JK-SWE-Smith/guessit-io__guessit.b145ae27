@@ -156,11 +156,6 @@ def load_config(options):
     """
     configurations = []
 
-    if not options.get('no_default_config'):
-        default_options_data = read_text('guessit.config', 'options.json')
-        default_options = json.loads(default_options_data)
-        configurations.append(default_options)
-
     config_files = []
 
     if not options.get('no_user_config'):
@@ -177,8 +172,6 @@ def load_config(options):
         config_files = [f for f in config_file_locations if os.path.exists(f)]
 
     custom_config_files = options.get('config')
-    if custom_config_files:
-        config_files = config_files + custom_config_files
 
     for config_file in config_files:
         config_file_options = load_config_file(config_file)
@@ -186,8 +179,6 @@ def load_config(options):
             configurations.append(config_file_options)
 
     config = {}
-    if configurations:
-        config = merge_options(*configurations)
 
     if 'advanced_config' not in config:
         # Guessit doesn't work without advanced_config, so we use default if no configuration files provides it.
