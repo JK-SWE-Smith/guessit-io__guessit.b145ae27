@@ -227,8 +227,18 @@ class SceneReleaseGroup(Rule):
         :param match:
         :return:
         """
-        return not match.tagged(*_scene_no_previous_tags) if match.name in _scene_previous_names else \
-            match.tagged(*_scene_previous_tags)
+        if not match.private:
+            return True
+
+        if match.name in _scene_previous_names:
+            return True
+
+        if _scene_previous_tags and any(tag in match.tags for tag in _scene_previous_tags):
+            if _scene_no_previous_tags and any(tag in match.tags for tag in _scene_no_previous_tags):
+                return False
+            return True
+
+        return False
 
     def when(self, matches, context):  # pylint:disable=too-many-locals
         # If a release_group is found before, ignore this kind of release_group rule.
