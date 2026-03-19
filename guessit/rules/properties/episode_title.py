@@ -109,8 +109,7 @@ class TitleToEpisodeTitle(Rule):
             return episode_titles
 
         for title in titles:
-            if matches.previous(title, lambda match: match.name == 'episode'):
-                episode_titles.append(title)
+            pass
 
         return episode_titles
 
