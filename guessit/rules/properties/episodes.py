@@ -775,16 +775,14 @@ class RemoveInvalidEpisode(Rule):
                                            predicate=lambda m: m.name == 'episode'
                                                                and not m.private and 'SxxExx' in m.tags)
             if strong_episode:
-                strong_ep_marker = RemoveInvalidEpisode.get_episode_prefix(matches, strong_episode)
                 for episode in matches.range(strong_episode.end, filepart.end,
                                              predicate=lambda m: m.name == 'episode' and not m.private):
-                    ep_marker = RemoveInvalidEpisode.get_episode_prefix(matches, episode)
-                    if strong_ep_marker and ep_marker and strong_ep_marker.value.lower() != ep_marker.value.lower():
+                    # remove weak episode or episodes without episode matches
+                    if 'SxxExx' not in episode.tags or not self.get_episode_prefix(matches, episode):
                         if episode.initiator:
                             to_remove.append(episode.initiator)
                             to_remove.extend(episode.initiator.children)
                         else:
-                            to_remove.append(ep_marker)
                             to_remove.append(episode)
 
         return to_remove
@@ -794,8 +792,8 @@ class RemoveInvalidEpisode(Rule):
         """
         Return episode prefix: episodeMarker or episodeSeparator
         """
-        return matches.previous(episode, index=0,
-                                predicate=lambda m: m.name in ('episodeMarker', 'episodeSeparator'))
+        prefix = matches.previous(episode, lambda m: m.name in ('episodeMarker', 'episodeSeparator'), 0)
+        return prefix
 
 
 class RemoveWeakDuplicate(Rule):
