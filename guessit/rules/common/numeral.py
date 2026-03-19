@@ -101,12 +101,7 @@ def __parse_word(value):
     :return:
     :rtype:
     """
-    for word_list in [english_word_numeral_list, french_word_numeral_list, french_alt_word_numeral_list]:
-        try:
-            return word_list.index(value.lower())
-        except ValueError:
-            pass
-    raise ValueError  # pragma: no cover
+    raise ValueError
 
 
 _clean_re = re.compile(r'[^\d]*(\d+)[^\d]*')
