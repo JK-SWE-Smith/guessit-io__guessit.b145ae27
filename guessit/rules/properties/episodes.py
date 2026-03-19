@@ -807,15 +807,29 @@ class RemoveWeakDuplicate(Rule):
 
     def when(self, matches, context):
         to_remove = []
-        for filepart in matches.markers.named('path'):
-            patterns = defaultdict(list)
-            for match in reversed(matches.range(filepart.start, filepart.end,
-                                                predicate=lambda m: 'weak-duplicate' in m.tags)):
-                if match.pattern in patterns[match.name]:
-                    to_remove.append(match)
-                else:
-                    patterns[match.name].append(match.pattern)
-        return to_remove
+        
+        # Find weak_duplicate matches
+        weak_dup_matches = matches.named('weak_duplicate', lambda m: not m.private)
+        
+        # Find title matches
+        title_matches = matches.named('title')
+        
+        for weak_dup in weak_dup_matches:
+            for title in title_matches:
+                # Check if the weak duplicate value appears as a numeric part of the title
+                # This handles cases like "The 100" where "100" could be matched as weak_duplicate
+                title_numeric_children = title.children.named('titleNumeric')
+                for title_num in title_numeric_children:
+                    # If the weak duplicate value matches a titleNumeric value and they overlap
+                    # (weak_dup starts after title ends or overlaps), it's a conflict
+                    if title_num.value == weak_dup.value:
+                        # Check if they're in close proximity (could be confused)
+                        # If weak_dup starts near where title ends, it might be part of title naming
+                        if weak_dup.start >= title.end - 5:  # Allow small gap for separator
+                            to_remove.append(weak_dup)
+                            break
+        
+        return to_remove if to_remove else False
 
 
 class EpisodeDetailValidator(Rule):
