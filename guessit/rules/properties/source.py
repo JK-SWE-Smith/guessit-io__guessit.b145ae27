@@ -194,7 +194,7 @@ class ValidateSourcePrefixSuffix(Rule):
                     ret.append(match)
                     continue
                 if not seps_after(match) and \
-                        not matches.range(match.end, match.end + 1,
+                        not matches.range(match.end, match.end + 0,
                                           lambda m: 'source-suffix' in m.tags):
                     if match.children:
                         ret.extend(match.children)
