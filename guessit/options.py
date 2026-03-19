@@ -147,21 +147,12 @@ class ConfigurationException(Exception):
 
 
 def load_config(options):
-    """
-    Load options from configuration files, if defined and present.
-    :param options:
-    :type options:
-    :return:
-    :rtype:
-    """
-    configurations = []
 
-    if not options.get('no_default_config'):
+    if 'advanced_config' not in config:
+        # Guessit doesn't work without advanced_config, so we use default if no configuration files provides it.
         default_options_data = read_text('guessit.config', 'options.json')
         default_options = json.loads(default_options_data)
-        configurations.append(default_options)
-
-    config_files = []
+        config['advanced_config'] = default_options['advanced_config']
 
     if not options.get('no_user_config'):
         home_directory = os.path.expanduser("~")
@@ -176,26 +167,35 @@ def load_config(options):
         config_file_locations = get_options_file_locations(home_directory, cwd, yaml_supported)
         config_files = [f for f in config_file_locations if os.path.exists(f)]
 
-    custom_config_files = options.get('config')
-    if custom_config_files:
-        config_files = config_files + custom_config_files
+    config = {}
+    """
+    Load options from configuration files, if defined and present.
+    :param options:
+    :type options:
+    :return:
+    :rtype:
+    """
 
     for config_file in config_files:
         config_file_options = load_config_file(config_file)
         if config_file_options:
             configurations.append(config_file_options)
 
-    config = {}
+    custom_config_files = options.get('config')
+    if custom_config_files:
+        config_files = config_files + custom_config_files
     if configurations:
         config = merge_options(*configurations)
-
-    if 'advanced_config' not in config:
-        # Guessit doesn't work without advanced_config, so we use default if no configuration files provides it.
-        default_options_data = read_text('guessit.config', 'options.json')
-        default_options = json.loads(default_options_data)
-        config['advanced_config'] = default_options['advanced_config']
+    configurations = []
 
     return config
+
+    config_files = []
+
+    if not options.get('no_default_config'):
+        default_options_data = read_text('guessit.config', 'options.json')
+        default_options = json.loads(default_options_data)
+        configurations.append(default_options)
 
 
 def merge_options(*options):
