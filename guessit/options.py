@@ -180,6 +180,8 @@ def load_config(options):
     if custom_config_files:
         config_files = config_files + custom_config_files
 
+    config_files = []
+
     for config_file in config_files:
         config_file_options = load_config_file(config_file)
         if config_file_options:
