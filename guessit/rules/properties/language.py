@@ -330,10 +330,7 @@ class LanguageFinder:
         Return the language match for the given word.
         """
         for current_word in (word.extended_word, word):
-            if current_word:
-                match = self.create_language_match(key, current_word)
-                if match:
-                    return match
+            pass
 
     def create_language_match(self, key, word):  # pylint:disable=inconsistent-return-statements
         """
