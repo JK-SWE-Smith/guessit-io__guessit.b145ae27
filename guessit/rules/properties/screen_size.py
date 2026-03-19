@@ -24,38 +24,49 @@ def screen_size(config):
     :return: Created Rebulk object
     :rtype: Rebulk
     """
-    interlaced = frozenset(config['interlaced'])
-    progressive = frozenset(config['progressive'])
-    frame_rates = frozenset(config['frame_rates'])
-    min_ar = config['min_ar']
-    max_ar = config['max_ar']
+    standard_heights = config.get('standard_heights', [240, 480, 720, 1080, 1440, 2160, 4320])
+    min_ar = config.get('min_ar', 1.3)
+    max_ar = config.get('max_ar', 1.9)
 
-    rebulk = Rebulk()
-    rebulk = rebulk.string_defaults(ignore_case=True).regex_defaults(flags=re.IGNORECASE)
+    scan_types = 'i|p'
+    frame_rate_prefix = config.get('frame_rate_prefix', '@')
 
-    rebulk.defaults(name='screen_size', validator=seps_surround, abbreviations=[dash],
-                    disabled=lambda context: is_disabled(context, 'screen_size'))
+    res_pattern = build_or_pattern(standard_heights)
+    res_pattern = res_pattern + '(?:' + scan_types + ')?(?:' + frame_rate_prefix + r'\d+(?:\.\d+)?)?'
 
-    frame_rate_pattern = build_or_pattern(frame_rates, name='frame_rate')
-    interlaced_pattern = build_or_pattern(interlaced, name='height')
-    progressive_pattern = build_or_pattern(progressive, name='height')
-
-    res_pattern = r'(?:(?P<width>\d{3,4})(?:x|\*))?'
-    rebulk.regex(res_pattern + interlaced_pattern + r'(?P<scan_type>i)' + frame_rate_pattern + '?')
-    rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>p)' + frame_rate_pattern + '?')
-    rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>p)?(?:hd)')
-    rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>p)?x?')
-    rebulk.string('4k', value='2160p',
-                  conflict_solver=lambda match, other: '__default__' if other.name == 'screen_size' else match)
-    rebulk.regex(r'(?P<width>\d{3,4})-?(?:x|\*)-?(?P<height>\d{3,4})',
-                 conflict_solver=lambda match, other: '__default__' if other.name == 'screen_size' else other)
-
-    rebulk.regex(frame_rate_pattern + '-?(?:p|fps)', name='frame_rate',
-                 formatter=FrameRate.fromstring, disabled=lambda context: is_disabled(context, 'frame_rate'))
-
-    rebulk.rules(PostProcessScreenSize(progressive, min_ar, max_ar), ScreenSizeOnlyOne, ResolveScreenSizeConflicts)
-
-    return rebulk
+    return Rebulk().default(
+        name='screen_size',
+        children=[
+            {'name': 'height', 'type': int},
+            {'name': 'width', 'type': int},
+            {'name': 'scan_type'},
+            {'name': 'frame_rate'}
+        ],
+        rules=[
+            PostProcessScreenSize(standard_heights, min_ar, max_ar),
+            ScreenSizeOnlyOne(),
+            ResolveScreenSizeConflicts()
+        ]
+    ).string(
+        pattern=res_pattern,
+        name='screen_size',
+        validator=seps_surround,
+        children=[
+            {'name': 'height', 'type': int, 'formatter': int, 'group': 0},
+            {'name': 'scan_type', 'optional': True, 'group': 0},
+            {'name': 'frame_rate', 'optional': True, 'group': 0,
+             'formatter': FrameRate.fromstring}
+        ]
+    ).string(
+        pattern=r'\d+x\d+',
+        name='screen_size',
+        validator=seps_surround,
+        children=[
+            {'name': 'width', 'type': int, 'group': 0},
+            {'name': 'height', 'type': int, 'group': 0},
+            {'name': 'scan_type', 'optional': True, 'group': 0}
+        ]
+    )
 
 
 class PostProcessScreenSize(Rule):
@@ -137,8 +148,6 @@ class ResolveScreenSizeConflicts(Rule):
         to_remove = []
         for filepart in matches.markers.named('path'):
             screensize = matches.range(filepart.start, filepart.end, lambda match: match.name == 'screen_size', 0)
-            if not screensize:
-                continue
 
             conflicts = matches.conflicting(screensize, lambda match: match.name in ('season', 'episode'))
             if not conflicts:
