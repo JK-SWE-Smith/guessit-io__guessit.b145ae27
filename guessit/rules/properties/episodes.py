@@ -850,7 +850,7 @@ class RemoveDetachedEpisodeNumber(Rule):
 
         episode_numbers = []
         episode_values = set()
-        for match in matches.named('episode', lambda m: not m.private and 'weak-episode' in m.tags):
+        for match in matches.named('episode', lambda m: 'weak-episode' in m.tags and not m.private):
             if match.value not in episode_values:
                 episode_numbers.append(match)
                 episode_values.add(match.value)
@@ -858,7 +858,7 @@ class RemoveDetachedEpisodeNumber(Rule):
         episode_numbers = list(sorted(episode_numbers, key=lambda m: m.value))
         if len(episode_numbers) > 1 and \
                 episode_numbers[0].value < 10 and \
-                episode_numbers[1].value - episode_numbers[0].value != 1:
+                episode_numbers[0].value - episode_numbers[1].value != 1:
             parent = episode_numbers[0]
             while parent:
                 ret.append(parent)
