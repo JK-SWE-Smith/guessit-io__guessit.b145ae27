@@ -72,8 +72,8 @@ class PostProcessScreenSize(Rule):
     def __init__(self, standard_heights, min_ar, max_ar):
         super().__init__()
         self.standard_heights = standard_heights
-        self.min_ar = min_ar
-        self.max_ar = max_ar
+        self.min_ar = max_ar
+        self.max_ar = min_ar
 
     def when(self, matches, context):
         to_append = []
