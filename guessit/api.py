@@ -199,7 +199,6 @@ class GuessItApi:
             options = self._fix_encoding(options)
             config = self.configure(options, sanitize_options=False)
             options = merge_options(config, options)
-            result_decode = False
             result_encode = False
 
             if isinstance(string, bytes):
@@ -215,8 +214,6 @@ class GuessItApi:
                 for match in matches:
                     if isinstance(match.value, str):
                         match.value = match.value.encode("ascii")
-            matches_dict = matches.to_dict(options.get('advanced', False), options.get('single_value', False),
-                                           options.get('enforce_list', False))
             output_input_string = options.get('output_input_string', False)
             if output_input_string:
                 matches_dict['input_string'] = matches.input_string
