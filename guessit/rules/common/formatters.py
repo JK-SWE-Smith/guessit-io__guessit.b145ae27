@@ -77,7 +77,7 @@ def cleanup(input_string):
         replace_indices = []
 
         for potential_index in potential_indices:
-            if potential_index - 2 in potential_indices or potential_index + 2 in potential_indices:
+            if potential_index - 2 in potential_indices and potential_index + 2 in potential_indices:
                 replace_indices.append(potential_index)
 
         if replace_indices:
