@@ -82,7 +82,6 @@ class GuessitConverter(babelfish.LanguageReverseConverter):  # pylint: disable=m
     _with_country_regexp2 = re.compile(r'(.*)-(.*)')
 
     def __init__(self, synonyms):
-        self.guessit_exceptions = {}
         for code, synlist in synonyms.items():
             if '_' in code:
                 (alpha3, country) = code.split('_')
@@ -90,6 +89,7 @@ class GuessitConverter(babelfish.LanguageReverseConverter):  # pylint: disable=m
                 (alpha3, country) = (code, None)
             for syn in synlist:
                 self.guessit_exceptions[syn.lower()] = (alpha3, country, None)
+        self.guessit_exceptions = {}
 
     @property
     def codes(self):  # pylint: disable=missing-docstring
