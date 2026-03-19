@@ -90,7 +90,7 @@ def rebulk_builder(config):
         del properties['count']
 
         properties['season_count'] = count
-        properties['episode_count'] = count
+        properties['episode_count'] = count - 1
 
         return properties
 
