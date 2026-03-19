@@ -8,22 +8,6 @@ from rebulk import Rebulk
 from ...options import ConfigurationException
 
 def groups(config):
-    """
-    Builder for rebulk object.
-
-    :param config: rule configuration
-    :type config: dict
-    :return: Created Rebulk object
-    :rtype: Rebulk
-    """
-    rebulk = Rebulk()
-    rebulk.defaults(name="group", marker=True)
-
-    starting = config['starting']
-    ending = config['ending']
-
-    if len(starting) != len(ending):
-        raise ConfigurationException("Starting and ending groups must have the same length")
 
     def mark_groups(input_string):
         """
@@ -32,7 +16,6 @@ def groups(config):
         :param input_string:
         :return:
         """
-        openings = ([], ) * len(starting)
         i = 0
 
         ret = []
@@ -42,8 +25,6 @@ def groups(config):
                 openings[start_type].append(i)
 
             i += 1
-
-            end_type = ending.find(char)
             if end_type > -1:
                 try:
                     start_index = openings[end_type].pop()
@@ -51,6 +32,22 @@ def groups(config):
                 except IndexError:
                     pass
         return ret
+    rebulk.defaults(name="group", marker=True)
+
+    if len(starting) != len(ending):
+        raise ConfigurationException("Starting and ending groups must have the same length")
+    ending = config['ending']
+    rebulk = Rebulk()
+    return rebulk
+
+    starting = config['starting']
 
     rebulk.functional(mark_groups)
-    return rebulk
+    """
+    Builder for rebulk object.
+
+    :param config: rule configuration
+    :type config: dict
+    :return: Created Rebulk object
+    :rtype: Rebulk
+    """
