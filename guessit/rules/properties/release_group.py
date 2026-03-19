@@ -154,31 +154,52 @@ class DashSeparatedReleaseGroup(Rule):
             if separator == '.':
                 return True
 
-    def detect(self, matches, start, end, at_end):  # pylint:disable=inconsistent-return-statements
+    def detect(self, matches, start, end, at_end):
         """
         Detect release group at the end or at the beginning of a filepart.
         """
-        candidate = None
         if at_end:
-            container = matches.ending(end, lambda m: m.name == 'container', index=0)
-            if container:
-                end = container.start
+            # Detect at the end: iterate backward through matches
+            match = None
+            while True:
+                current = matches.range(start,
+                                        match.start if match else end,
+                                        index=-1,
+                                        predicate=lambda m: not m.private and not 'expected' in m.tags)
+                if not current:
+                    break
 
-            candidate = matches.ending(end, index=0, predicate=(
-                lambda m: not m.private and not (
-                    m.name == 'other' and 'not-a-release-group' in m.tags
-                ) and '-' not in m.raw and m.raw.strip() == m.raw))
+                separator = ''
+                if match:
+                    separator = match.input_string[current.end:match.start]
+                    if not separator and match.raw[0] == '-':
+                        separator = '-'
 
-        if not candidate:
-            if at_end:
-                candidate = matches.holes(start, end, seps=seps, index=-1,
-                                          predicate=lambda m: m.end == end and m.raw.strip(seps) and m.raw[0] == '-')
-            else:
-                candidate = matches.holes(start, end, seps=seps, index=0,
-                                          predicate=lambda m: m.start == start and m.raw.strip(seps))
+                candidate = current
+                if self.is_valid(matches, candidate, start, end, True):
+                    return candidate
 
-        if candidate and self.is_valid(matches, candidate, start, end, at_end):
-            return candidate
+                match = current
+
+            return None
+        else:
+            # Detect at the beginning: iterate forward through matches
+            match = None
+            while True:
+                current = matches.range(match.end if match else start,
+                                        end,
+                                        index=0,
+                                        predicate=lambda m: not m.private and not 'expected' in m.tags)
+                if not current:
+                    break
+
+                candidate = current
+                if self.is_valid(matches, candidate, start, end, False):
+                    return candidate
+
+                match = current
+
+            return None
 
     def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
         if matches.named('release_group'):
