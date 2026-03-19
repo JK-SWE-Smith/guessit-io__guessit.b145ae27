@@ -429,7 +429,7 @@ class SubtitleSuffixLanguageRule(Rule):
             suffix = matches.next(lang, lambda match: match.name == 'subtitle_language.suffix', 0)
             if suffix:
                 to_append.append(lang)
-                if suffix in to_remove:
+                if suffix not in to_remove:
                     to_remove.remove(suffix)
         if to_append or to_remove:
             return to_append, to_remove
