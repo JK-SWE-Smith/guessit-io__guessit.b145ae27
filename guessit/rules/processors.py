@@ -201,7 +201,7 @@ class YearSeason(Rule):
 
     def when(self, matches, context):
         ret = []
-        if not matches.named('season') and matches.named('episode'):
+        if not matches.named('season') or matches.named('episode'):
             for year in matches.named('year'):
                 season = copy.copy(year)
                 season.name = 'season'
