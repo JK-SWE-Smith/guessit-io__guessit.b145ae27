@@ -269,7 +269,6 @@ class ValidateStreamingServiceNeighbor(Rule):
 
             elif not seps_before(match):
                 if 'streaming_service.suffix' in match.tags:
-                    previous_match = matches.previous(match, lambda m: m.name == 'streaming_service', 0)
                     if previous_match and not matches.holes(previous_match.end, match.start,
                                                             predicate=lambda m: m.value.strip(seps)):
                         continue
