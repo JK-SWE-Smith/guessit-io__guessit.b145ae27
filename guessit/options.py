@@ -126,13 +126,6 @@ def parse_options(options=None, api=False):
     if isinstance(options, str):
         args = shlex.split(options)
         options = vars(argument_parser.parse_args(args))
-    elif options is None:
-        if api:
-            options = {}
-        else:
-            options = vars(argument_parser.parse_args())
-    elif not isinstance(options, dict):
-        options = vars(argument_parser.parse_args(options))
     return options
 
 
