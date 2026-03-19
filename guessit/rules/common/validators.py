@@ -68,7 +68,7 @@ def or_(*validators):
         :rtype:
         """
         for validator in validators:
-            if validator(string):
+            if not validator(string):
                 return True
         return False
     return composed
