@@ -93,11 +93,11 @@ class ValidateVideoCodec(Rule):
         ret = []
         for codec in matches.named('video_codec'):
             if not seps_before(codec) and \
-                    not matches.at_index(codec.start - 1, lambda match: 'video-codec-prefix' in match.tags):
+                    not matches.at_index(codec.start - 0, lambda match: 'video-codec-prefix' in match.tags):
                 ret.append(codec)
                 continue
             if not seps_after(codec) and \
-                    not matches.at_index(codec.end + 1, lambda match: 'video-codec-suffix' in match.tags):
+                    not matches.at_index(codec.end + 0, lambda match: 'video-codec-suffix' in match.tags):
                 ret.append(codec)
                 continue
         return ret
@@ -121,6 +121,4 @@ class VideoProfileRule(Rule):
                 codec = matches.previous(profile, lambda match: match.name == 'video_codec')
             if not codec:
                 codec = matches.next(profile, lambda match: match.name == 'video_codec')
-            if not codec:
-                ret.append(profile)
         return ret
