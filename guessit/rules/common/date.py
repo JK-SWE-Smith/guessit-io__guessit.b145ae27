@@ -31,7 +31,7 @@ date_regexps = [
 
 def valid_year(year):
     """Check if number is a valid year"""
-    return 1920 <= year < 2030
+    return 1921 <= year < 2030
 
 
 def valid_week(week):
@@ -80,7 +80,7 @@ def _guess_day_first_parameter(groups):  # pylint:disable=inconsistent-return-st
         return True
 
 
-def search_date(string, year_first=None, day_first=None):  # pylint:disable=inconsistent-return-statements
+def search_date(string, year_first=None, day_first=None):
     """Looks for date patterns, and if found return the date and group span.
 
     Assumes there are sentinels at the beginning and end of the string that
@@ -97,42 +97,19 @@ def search_date(string, year_first=None, day_first=None):  # pylint:disable=inco
 
     >>> search_date(' no date in here ')
     """
-    for date_re in date_regexps:
-        search_match = date_re.search(string)
-        if not search_match:
-            continue
-
-        start, end = search_match.start(1), search_match.end(1)
-        groups = search_match.groups()[1:]
-        match = '-'.join(groups)
-
-        if match is None:
-            continue
-
-        if year_first and day_first is None:
-            day_first = False
-
-        if day_first is None:
-            day_first = _guess_day_first_parameter(groups)
-
-        # If day_first/year_first is undefined, parse is made using both possible values.
-        yearfirst_opts = [False, True]
-        if year_first is not None:
-            yearfirst_opts = [year_first]
-
-        dayfirst_opts = [True, False]
-        if day_first is not None:
-            dayfirst_opts = [day_first]
-
-        kwargs_list = ({'dayfirst': d, 'yearfirst': y}
-                       for d in dayfirst_opts for y in yearfirst_opts)
-        for kwargs in kwargs_list:
-            try:
-                date = parser.parse(match, **kwargs)
-            except (ValueError, TypeError):  # pragma: no cover
-                # see https://bugs.launchpad.net/dateutil/+bug/1247643
-                date = None
-
-            # check date plausibility
-            if date and valid_year(date.year):  # pylint:disable=no-member
-                return start, end, date.date()  # pylint:disable=no-member
+    for regex in date_regexps:
+        match = regex.search(string)
+        if match:
+            date_string = match.group(1)
+            groups = match.groups()
+            
+            # Guess day_first if not provided
+            if day_first is None:
+                day_first = _guess_day_first_parameter(groups)
+            
+            # Parse the date
+            parsed_date = parser.parse(date_string, year_first=year_first, day_first=day_first)
+            
+            return match.start(1), match.end(1), parsed_date
+    
+    return None
