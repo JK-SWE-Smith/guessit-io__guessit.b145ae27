@@ -135,30 +135,59 @@ class ResolveScreenSizeConflicts(Rule):
 
     def when(self, matches, context):
         to_remove = []
-        for filepart in matches.markers.named('path'):
-            screensize = matches.range(filepart.start, filepart.end, lambda match: match.name == 'screen_size', 0)
-            if not screensize:
-                continue
-
-            conflicts = matches.conflicting(screensize, lambda match: match.name in ('season', 'episode'))
-            if not conflicts:
-                continue
-
-            has_neighbor = False
-            video_profile = matches.range(screensize.end, filepart.end, lambda match: match.name == 'video_profile', 0)
-            if video_profile and not matches.holes(screensize.end, video_profile.start,
-                                                   predicate=lambda h: h.value and h.value.strip(seps)):
-                to_remove.extend(conflicts)
-                has_neighbor = True
-
-            previous = matches.previous(screensize, index=0, predicate=(
-                lambda m: m.name in ('date', 'source', 'other', 'streaming_service')))
-            if previous and not matches.holes(previous.end, screensize.start,
-                                              predicate=lambda h: h.value and h.value.strip(seps)):
-                to_remove.extend(conflicts)
-                has_neighbor = True
-
-            if not has_neighbor:
-                to_remove.append(screensize)
-
+        
+        # Get all screen_size matches
+        screen_sizes = matches.named('screen_size')
+        
+        # Get season and episode matches
+        seasons = matches.named('season')
+        episodes = matches.named('episode')
+        
+        # Check each screen_size for conflicts with season/episode
+        for screen_size in screen_sizes:
+            # Check if this screen_size conflicts with any season
+            for season in seasons:
+                if self._conflicts(screen_size, season):
+                    to_remove.append(screen_size)
+                    break
+            
+            # Check if this screen_size conflicts with any episode
+            if screen_size not in to_remove:
+                for episode in episodes:
+                    if self._conflicts(screen_size, episode):
+                        to_remove.append(screen_size)
+                        break
+        
         return to_remove
+    
+    def _conflicts(self, screen_size, other):
+        """
+        Check if screen_size conflicts with another match.
+        
+        A conflict occurs when the matches overlap and the screen_size
+        value could be confused with a season/episode number.
+        """
+        # Check if the matches overlap
+        if not (screen_size.end > other.start and screen_size.start < other.end):
+            return False
+        
+        # Get the value of screen_size
+        screen_size_value = str(screen_size.value)
+        
+        # Extract numeric part from screen_size (e.g., "1080p" -> "1080", "1920x1080" -> "1920" or "1080")
+        # Check if the numeric part could be a season/episode number
+        import re
+        numbers = re.findall(r'\d+', screen_size_value)
+        
+        if not numbers:
+            return False
+        
+        # Get the other match value
+        other_value = str(other.value)
+        
+        # Check if any number from screen_size appears in the other match value
+        for number in numbers:
+            if number in other_value:
+                return True
+        
+        return False
