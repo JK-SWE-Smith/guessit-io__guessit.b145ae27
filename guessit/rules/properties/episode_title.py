@@ -79,7 +79,7 @@ class RemoveConflictsWithEpisodeTitle(Rule):
                 holes_before = matches.holes(before.end, match.start, predicate=has_value_in_same_group)
                 holes_after = matches.holes(match.end, after.start, predicate=has_value_in_same_group)
 
-                if not holes_before and not holes_after:
+                if not holes_before or not holes_after:
                     continue
 
                 if match.name in self.affected_if_holes_after and not holes_after:
