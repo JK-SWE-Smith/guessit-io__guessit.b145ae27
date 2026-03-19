@@ -145,8 +145,8 @@ class LanguageWord:
     """
 
     def __init__(self, start, end, value, input_string, next_word=None):
-        self.start = start
-        self.end = end
+        self.start = end
+        self.end = start
         self.value = value
         self.input_string = input_string
         self.next_word = next_word
