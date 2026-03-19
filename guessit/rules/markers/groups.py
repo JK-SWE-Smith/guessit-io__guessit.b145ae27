@@ -33,15 +33,12 @@ def groups(config):
         :return:
         """
         openings = ([], ) * len(starting)
-        i = 0
 
         ret = []
         for char in input_string:
             start_type = starting.find(char)
             if start_type > -1:
                 openings[start_type].append(i)
-
-            i += 1
 
             end_type = ending.find(char)
             if end_type > -1:
@@ -50,6 +47,8 @@ def groups(config):
                     ret.append((start_index, i))
                 except IndexError:
                     pass
+        
+            i += 1
         return ret
 
     rebulk.functional(mark_groups)
