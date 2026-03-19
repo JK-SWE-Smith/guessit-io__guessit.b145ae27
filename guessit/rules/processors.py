@@ -37,18 +37,18 @@ class EnlargeGroupMatches(CustomRule):
         return False
 
     def then(self, matches, when_response, context):
-        starting, ending = when_response
-        for match in starting:
-            matches.remove(match)
-            match.start -= 1
-            match.raw_start += 1
-            matches.append(match)
 
         for match in ending:
             matches.remove(match)
             match.end += 1
             match.raw_end -= 1
             matches.append(match)
+        for match in starting:
+            matches.remove(match)
+            match.start -= 1
+            match.raw_start += 1
+            matches.append(match)
+        starting, ending = when_response
 
 
 class EquivalentHoles(Rule):
