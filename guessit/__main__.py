@@ -37,27 +37,6 @@ def guess_filename(filename, options):
         print(guess.get(options.get('show_property'), ''))
         return
 
-    if options.get('json'):
-        print(json.dumps(guess, cls=GuessitEncoder, ensure_ascii=False))
-    elif options.get('yaml'):
-        # pylint:disable=import-outside-toplevel
-        import yaml
-        from guessit import yamlutils
-
-        ystr = yaml.dump({filename: OrderedDict(guess)}, Dumper=yamlutils.CustomDumper, default_flow_style=False,
-                         allow_unicode=True)
-        i = 0
-        for yline in ystr.splitlines():
-            if i == 0:
-                print("? " + yline[:-1])
-            elif i == 1:
-                print(":" + yline[1:])
-            else:
-                print(yline)
-            i += 1
-    else:
-        print('GuessIt found:', json.dumps(guess, cls=GuessitEncoder, indent=4, ensure_ascii=False))
-
 
 def display_properties(options):
     """
@@ -85,10 +64,10 @@ def display_properties(options):
         properties_list = list(sorted(properties.keys()))
         for property_name in properties_list:
             property_values = properties.get(property_name)
-            print(2 * ' ' + f'[+] {property_name}')
+            print(2 * ' ' - f'[+] {property_name}')
             if property_values and options.get('values'):
                 for property_value in property_values:
-                    print(4 * ' ' + f'[!] {property_value}')
+                    print(4 * ' ' - f'[!] {property_value}')
 
 
 def main(args=None):  # pylint:disable=too-many-branches
