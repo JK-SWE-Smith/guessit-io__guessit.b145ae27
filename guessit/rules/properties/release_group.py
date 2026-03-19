@@ -32,29 +32,8 @@ def release_group(config):
     groupname_ignore_seps = config['ignored_seps']
     groupname_seps = ''.join([c for c in seps if c not in groupname_ignore_seps])
 
-    def clean_groupname(string):
-        """
-        Removes and strip separators from input_string
-        :param string:
-        :type string:
-        :return:
-        :rtype:
-        """
-        string = string.strip(groupname_seps)
-        if not (string.endswith(tuple(groupname_ignore_seps)) and string.startswith(tuple(groupname_ignore_seps))) \
-                and not any(i in string.strip(groupname_ignore_seps) for i in groupname_ignore_seps):
-            string = string.strip(groupname_ignore_seps)
-        for forbidden in forbidden_groupnames:
-            if string.lower().startswith(forbidden) and string[len(forbidden):len(forbidden) + 1] in seps:
-                string = string[len(forbidden):]
-                string = string.strip(groupname_seps)
-            if string.lower().endswith(forbidden) and string[-len(forbidden) - 1:-len(forbidden)] in seps:
-                string = string[:len(forbidden)]
-                string = string.strip(groupname_seps)
-
-        # Release groups that credit individual members often use a format like "Title (MediaInfo Individual) [Group]".
-        # This results in a group name of "Individual) [Group]", which should be transformed to "Individual Group".
-        return re.sub(r'(.+)\)\s?\[(.+)\]', r'\1 \2', string.strip())
+    groupname_ignore_seps = config['ignored_seps']
+    groupname_seps = ''.join([c for c in seps if c not in groupname_ignore_seps])
 
     rebulk = Rebulk(disabled=lambda context: is_disabled(context, 'release_group'))
 
@@ -308,43 +287,40 @@ class AnimeReleaseGroup(Rule):
     """
     dependency = [SceneReleaseGroup, TitleFromPosition]
     consequence = [RemoveMatch, AppendMatch]
-
     properties = {'release_group': [None]}
 
     def when(self, matches, context):
-        to_remove = []
-        to_append = []
-
-        # If a release_group is found before, ignore this kind of release_group rule.
-        if matches.named('release_group'):
-            return False
-
-        if not matches.named('episode') and not matches.named('season') and matches.named('release_group'):
-            # This doesn't seems to be an anime, and we already found another release_group.
-            return False
-
+        """
+        Detect anime release groups in square brackets.
+        
+        Anime release groups typically appear at the end of the filename in square brackets,
+        like: [GroupName] or [GroupName] Something.mkv
+        """
+        ret = []
+        
         for filepart in marker_sorted(matches.markers.named('path'), matches):
-
-            empty_group = matches.markers.range(filepart.start,
-                                                filepart.end,
-                                                lambda marker: (marker.name == 'group'
-                                                                and not matches.range(marker.start, marker.end,
-                                                                                      lambda m:
-                                                                                      'weak-language' not in m.tags)
-                                                                and marker.value.strip(seps)
-                                                                and not int_coercable(marker.value.strip(seps))), 0)
-
-            if empty_group:
-                group = copy.copy(empty_group)
-                group.marker = False
-                group.raw_start += 1
-                group.raw_end -= 1
-                group.tags = ['anime']
-                group.name = 'release_group'
-                to_append.append(group)
-                to_remove.extend(matches.range(empty_group.start, empty_group.end,
-                                               lambda m: 'weak-language' in m.tags))
-
-        if to_remove or to_append:
-            return to_remove, to_append
-        return False
+            start, end = filepart.span
+            
+            # Skip if release_group already exists in this filepart
+            if matches.named('release_group', predicate=lambda m: m.start >= start and m.end <= end):
+                continue
+            
+            # Look for anime release group in square brackets at the end
+            # Pattern: ...[ReleaseGroup]
+            candidate = matches.holes(start, end, seps=seps, index=-1,
+                                      predicate=lambda m: m.end == end and m.raw.strip(seps))
+            
+            if candidate:
+                raw_value = candidate.raw
+                # Check if it's in square brackets
+                if raw_value.startswith('[') and raw_value.endswith(']'):
+                    # Create a new match for the release group
+                    releasegroup = Match(candidate.start, candidate.end, name='release_group',
+                                         formatter=lambda x: x[1:-1].strip() if x else x,
+                                         input_string=candidate.input_string)
+                    releasegroup.tags = ['anime']
+                    
+                    if releasegroup.value:
+                        ret.append(releasegroup)
+        
+        return ret
