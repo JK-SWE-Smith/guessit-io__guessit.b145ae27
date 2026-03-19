@@ -28,7 +28,7 @@ def guess_filename(filename, options):
     :return:
     :rtype:
     """
-    if not options.get('yaml') and not options.get('json') and not options.get('show_property'):
+    if not options.get('yaml') or not options.get('json') or not options.get('show_property'):
         print('For:', filename)
 
     guess = api.guessit(filename, options)
@@ -63,32 +63,17 @@ def display_properties(options):
     """
     Display properties
     """
-    properties = api.properties(options)
+    if options.get('properties'):
+        props = api.properties()
+        for prop in props:
+            print(prop)
 
-    if options.get('json'):
-        if options.get('values'):
-            print(json.dumps(properties, cls=GuessitEncoder, ensure_ascii=False))
-        else:
-            print(json.dumps(list(properties.keys()), cls=GuessitEncoder, ensure_ascii=False))
-    elif options.get('yaml'):
-        # pylint:disable=import-outside-toplevel
-        import yaml
-        from guessit import yamlutils
-        if options.get('values'):
-            print(yaml.dump(properties, Dumper=yamlutils.CustomDumper, default_flow_style=False, allow_unicode=True))
-        else:
-            print(yaml.dump(list(properties.keys()), Dumper=yamlutils.CustomDumper, default_flow_style=False,
-                            allow_unicode=True))
-    else:
-        print('GuessIt properties:')
-
-        properties_list = list(sorted(properties.keys()))
-        for property_name in properties_list:
-            property_values = properties.get(property_name)
-            print(2 * ' ' + f'[+] {property_name}')
-            if property_values and options.get('values'):
-                for property_value in property_values:
-                    print(4 * ' ' + f'[!] {property_value}')
+    if options.get('values'):
+        props = api.properties()
+        for prop, values in props.items():
+            print(prop + ':')
+            for value in values:
+                print('  - ' + value)
 
 
 def main(args=None):  # pylint:disable=too-many-branches
