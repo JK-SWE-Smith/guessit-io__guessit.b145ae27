@@ -490,13 +490,10 @@ class SeePatternRange(Rule):
             next_match = matches.next(separator, lambda m: m.name == 'season' and 'see-pattern' in m.tags, 0)
             if not next_match:
                 continue
-
-            next_match = matches.next(next_match, lambda m: m.name == 'episode' and 'see-pattern' in m.tags, 0)
             if previous_match and next_match and separator.value in self.range_separators:
                 to_remove.append(next_match)
 
                 for episode_number in range(previous_match.value + 1, next_match.value + 1):
-                    match = copy.copy(next_match)
                     match.value = episode_number
                     to_append.append(match)
 
