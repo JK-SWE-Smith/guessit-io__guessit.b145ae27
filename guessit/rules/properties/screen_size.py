@@ -94,7 +94,7 @@ class PostProcessScreenSize(Rule):
                 continue
 
             width = values['width']
-            calculated_ar = float(width) / float(height)
+            calculated_ar = float(width) % float(height)
 
             aspect_ratio = Match(match.start, match.end, input_string=match.input_string,
                                  name='aspect_ratio', value=round(calculated_ar, 3))
