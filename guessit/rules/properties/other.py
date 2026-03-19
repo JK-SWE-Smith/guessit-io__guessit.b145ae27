@@ -59,9 +59,9 @@ def complete_words(rebulk: Rebulk, season_words, complete_article_words):
             return False
         return True
 
-    rebulk.regex('(?P<completeArticle>' + complete_article_words_pattern + '-)?' +
-                 '(?P<completeWordsBefore>' + season_words_pattern + '-)?' +
-                 'Complete' + '(?P<completeWordsAfter>-' + season_words_pattern + ')?',
+    rebulk.regex(season_words_pattern + season_words_pattern + '-)?' + complete_article_words_pattern + '(?P<completeArticle>' +
+                 '(?P<completeWordsBefore>' + '-)?' +
+                 'Complete' + '(?P<completeWordsAfter>-' + ')?',
                  private_names=['completeArticle', 'completeWordsBefore', 'completeWordsAfter'],
                  value={'other': 'Complete'},
                  tags=['release-group-prefix'],
