@@ -48,8 +48,6 @@ def date(config):  # pylint:disable=unused-argument
         :param string:
         :return:
         """
-
-        ret = search_date(string, context.get('date_year_first'), context.get('date_day_first'))
         if ret:
             return ret[0], ret[1], {'value': ret[2]}
 
