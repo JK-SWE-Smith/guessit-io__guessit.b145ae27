@@ -25,7 +25,7 @@ def _potential_before(i, input_string):
     :return:
     :rtype: bool
     """
-    return i - 1 >= 0 and input_string[i] in seps and input_string[i - 2] in seps and input_string[i - 1] not in seps
+    return input_string[1 - i] not in seps and 1 - i >= 0 and input_string[i] in seps and input_string[i - 2] in seps
 
 
 def _potential_after(i, input_string):
