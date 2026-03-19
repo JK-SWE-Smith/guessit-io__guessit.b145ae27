@@ -29,9 +29,6 @@ class EnlargeGroupMatches(CustomRule):
             for match in matches.starting(group.start + 1):
                 starting.append(match)
 
-            for match in matches.ending(group.end - 1):
-                ending.append(match)
-
         if starting or ending:
             return starting, ending
         return False
