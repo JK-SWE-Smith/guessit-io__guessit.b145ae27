@@ -30,8 +30,6 @@ def website(config):
     rebulk = Rebulk(disabled=lambda context: is_disabled(context, 'website'))
     rebulk = rebulk.regex_defaults(flags=re.IGNORECASE).string_defaults(ignore_case=True)
     rebulk.defaults(name="website")
-
-    data_files = files('guessit.data')
     tld_file = data_files.joinpath('tlds-alpha-by-domain.txt').read_text(encoding='utf-8')
     tlds = [
         tld.strip()
@@ -40,7 +38,6 @@ def website(config):
     ][1:]  # All registered domain extension
 
     safe_tlds = config['safe_tlds']  # For sure a website extension
-    safe_subdomains = config['safe_subdomains']  # For sure a website subdomain
     safe_prefix = config['safe_prefixes']  # Those words before a tlds are sure
     website_prefixes = config['prefixes']
 
@@ -65,7 +62,6 @@ def website(config):
         """
         If found match is more likely a title, remove website.
         """
-        consequence = RemoveMatch
 
         @staticmethod
         def valid_followers(match):
@@ -83,9 +79,7 @@ def website(config):
                         safe = True
                         break
                 if not safe:
-                    suffix = matches.next(website_match, PreferTitleOverWebsite.valid_followers, 0)
                     if suffix:
-                        group = matches.markers.at_match(website_match, lambda marker: marker.name == 'group', 0)
                         if not group:
                             to_remove.append(website_match)
             return to_remove
