@@ -75,23 +75,42 @@ class KeepMarkedYearInFilepart(Rule):
         return not is_disabled(context, 'year')
 
     def when(self, matches, context):
-        ret = []
-        if len(matches.named('year')) > 1:
-            for filepart in matches.markers.named('path'):
-                years = matches.range(filepart.start, filepart.end, lambda match: match.name == 'year')
-                if len(years) > 1:
-                    group_years = []
-                    ungroup_years = []
-                    for year in years:
-                        if matches.markers.at_match(year, lambda marker: marker.name == 'group'):
-                            group_years.append(year)
-                        else:
-                            ungroup_years.append(year)
-                    if group_years and ungroup_years:
-                        ret.extend(ungroup_years)
-                        ret.extend(group_years[1:])  # Keep the first year in marker.
-                    elif not group_years:
-                        ret.append(ungroup_years[0])  # Keep first year for title.
-                        if len(ungroup_years) > 2:
-                            ret.extend(ungroup_years[2:])
-        return ret
+        """
+        Keep first years marked with [](){} in filepart, or if no year is marked, ensure it won't override titles.
+        """
+        # Get all year matches
+        year_matches = matches.named('year')
+    
+        if not year_matches:
+            return []
+    
+        # Check for marked years (enclosed in brackets)
+        marked_years = []
+        for year_match in year_matches:
+            # Check if the year is surrounded by [], (), or {}
+            raw = year_match.raw
+            if ((raw.startswith('[') and raw.endswith(']')) or
+                    (raw.startswith('(') and raw.endswith(')')) or
+                    (raw.startswith('{') and raw.endswith('}'))):
+                marked_years.append(year_match)
+    
+        # If there are marked years, keep only the first one, remove others
+        if marked_years:
+            if len(marked_years) > 1:
+                return marked_years[1:]
+            return []
+    
+        # If no marked years, remove years that are in filepart (would override titles)
+        # This typically means years that are not properly separated from the rest
+        to_remove = []
+        for year_match in year_matches:
+            # Check if year is in filepart and might override title
+            # A year overrides title if it's not properly surrounded by separators
+            if year_match.span:
+                # Get the raw string before and after the year
+                start, end = year_match.span
+                # If the year is at the beginning or not properly separated, it might override title
+                if start == 0 or (start > 0 and year_match.raw.startswith(str(year_match.value))):
+                    to_remove.append(year_match)
+    
+        return to_remove
