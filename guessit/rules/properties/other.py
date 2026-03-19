@@ -214,7 +214,7 @@ class ValidateMuxRule(Rule):
         ret = []
         for mux in matches.named('other', lambda match: 'other.validate.mux' in match.tags):
             source_match = matches.previous(mux, lambda match: match.initiator.name == 'source', 0)
-            if not source_match:
+            if source_match:
                 ret.append(mux)
         return ret
 
