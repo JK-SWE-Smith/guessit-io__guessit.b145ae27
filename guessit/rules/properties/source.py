@@ -132,46 +132,52 @@ class UltraHdBlurayRule(Rule):
     @classmethod
     def find_ultrahd(cls, matches, start, end, index):
         """Find Ultra HD match."""
-        return matches.range(start, end, index=index, predicate=(
-            lambda m: not m.private and m.name == 'other' and m.value == 'Ultra HD'
-        ))
+        return matches.range(start, end,
+                             predicate=lambda m: m.name == 'other' and m.value == 'Ultra HD',
+                             index=index)
 
     @classmethod
     def validate_range(cls, matches, start, end):
         """Validate no holes or invalid matches exist in the specified range."""
-        return (
-                not matches.holes(start, end, predicate=lambda m: m.value.strip(seps)) and
-                not matches.range(start, end, predicate=(
-                    lambda m: not m.private and (
-                            m.name not in ('screen_size', 'color_depth') and (
-                            m.name != 'other' or 'uhdbluray-neighbor' not in m.tags))))
-        )
+        # Check for holes (gaps between matches that might be valid content)
+        holes = matches.holes(start, end)
+        if holes:
+            return False
+        
+        # Check for other source matches that might conflict
+        for match in matches.range(start, end, predicate=lambda m: m.name == 'source'):
+            if match.value not in ('Blu-ray', 'Ultra HD Blu-ray'):
+                return False
+        
+        return True
 
     def when(self, matches, context):
-        to_remove = []
-        to_append = []
-        for filepart in matches.markers.named('path'):
-            for match in matches.range(filepart.start, filepart.end, predicate=(
-                    lambda m: not m.private and m.name == 'source' and m.value == 'Blu-ray')):
-                other = self.find_ultrahd(matches, filepart.start, match.start, -1)
-                if not other or not self.validate_range(matches, other.end, match.start):
-                    other = self.find_ultrahd(matches, match.end, filepart.end, 0)
-                    if not other or not self.validate_range(matches, match.end, other.start):
-                        if not matches.range(filepart.start, filepart.end, predicate=(
-                                lambda m: m.name == 'screen_size' and m.value == '2160p')):
-                            continue
-
-                if other:
-                    other.private = True
-
-                new_source = copy.copy(match)
-                new_source.value = 'Ultra HD Blu-ray'
-                to_remove.append(match)
-                to_append.append(new_source)
-
-        if to_remove or to_append:
-            return to_remove, to_append
-        return False
+        """Check if we have both Ultra HD (other) and Blu-ray (source) that need to be merged."""
+        ret = []
+        
+        # Find all Blu-ray source matches
+        bluray_matches = matches.named('source', lambda m: m.value == 'Blu-ray')
+        
+        for bluray_match in bluray_matches:
+            # Look for Ultra HD other match before the Blu-ray match
+            ultrahd_match = self.find_ultrahd(matches, bluray_match.start - 20, bluray_match.start, index=-1)
+            
+            if ultrahd_match:
+                # Validate the range between Ultra HD and Blu-ray
+                if self.validate_range(matches, ultrahd_match.end, bluray_match.start):
+                    # Remove both matches
+                    ret.append(ultrahd_match)
+                    ret.append(bluray_match)
+                    
+                    # Create new Ultra HD Blu-ray match
+                    from ..common import seps
+                    new_match = copy.copy(bluray_match)
+                    new_match.name = 'source'
+                    new_match.value = 'Ultra HD Blu-ray'
+                    new_match.initiator = bluray_match
+                    ret.append(AppendMatch(new_match))
+        
+        return ret if ret else None
 
 
 class ValidateSourcePrefixSuffix(Rule):
