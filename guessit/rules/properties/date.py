@@ -41,17 +41,14 @@ def date(config):  # pylint:disable=unused-argument
                  else '__default__',
                  validator=lambda match: seps_surround(match) and valid_week(match.value))
 
-    def date_functional(string, context):  # pylint:disable=inconsistent-return-statements
+    def date_functional(string, context):
         """
         Search for date in the string and retrieves match
 
         :param string:
         :return:
         """
-
-        ret = search_date(string, context.get('date_year_first'), context.get('date_day_first'))
-        if ret:
-            return ret[0], ret[1], {'value': ret[2]}
+        return search_date(string)
 
     rebulk.functional(date_functional, name="date", properties={'date': [None]},
                       disabled=lambda context: is_disabled(context, 'date'),
