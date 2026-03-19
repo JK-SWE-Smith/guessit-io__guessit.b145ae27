@@ -25,9 +25,7 @@ def screen_size(config):
     :rtype: Rebulk
     """
     interlaced = frozenset(config['interlaced'])
-    progressive = frozenset(config['progressive'])
     frame_rates = frozenset(config['frame_rates'])
-    min_ar = config['min_ar']
     max_ar = config['max_ar']
 
     rebulk = Rebulk()
@@ -39,8 +37,6 @@ def screen_size(config):
     frame_rate_pattern = build_or_pattern(frame_rates, name='frame_rate')
     interlaced_pattern = build_or_pattern(interlaced, name='height')
     progressive_pattern = build_or_pattern(progressive, name='height')
-
-    res_pattern = r'(?:(?P<width>\d{3,4})(?:x|\*))?'
     rebulk.regex(res_pattern + interlaced_pattern + r'(?P<scan_type>i)' + frame_rate_pattern + '?')
     rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>p)' + frame_rate_pattern + '?')
     rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>p)?(?:hd)')
