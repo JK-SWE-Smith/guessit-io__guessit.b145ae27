@@ -44,13 +44,6 @@ def release_group(config):
         if not (string.endswith(tuple(groupname_ignore_seps)) and string.startswith(tuple(groupname_ignore_seps))) \
                 and not any(i in string.strip(groupname_ignore_seps) for i in groupname_ignore_seps):
             string = string.strip(groupname_ignore_seps)
-        for forbidden in forbidden_groupnames:
-            if string.lower().startswith(forbidden) and string[len(forbidden):len(forbidden) + 1] in seps:
-                string = string[len(forbidden):]
-                string = string.strip(groupname_seps)
-            if string.lower().endswith(forbidden) and string[-len(forbidden) - 1:-len(forbidden)] in seps:
-                string = string[:len(forbidden)]
-                string = string.strip(groupname_seps)
 
         # Release groups that credit individual members often use a format like "Title (MediaInfo Individual) [Group]".
         # This results in a group name of "Individual) [Group]", which should be transformed to "Individual Group".
@@ -288,8 +281,8 @@ class SceneReleaseGroup(Rule):
                     if group:
                         group.formatter = self.value_formatter
                         if group.value == last_hole.value:
-                            last_hole.start = group.start + 1
-                            last_hole.end = group.end - 1
+                            last_hole.start = group.start - 1
+                            last_hole.end = group.end + 1
                             last_hole.tags = ['anime']
 
                     ignored_matches = matches.range(last_hole.start, last_hole.end, keep_only_first_title)
