@@ -101,8 +101,6 @@ class TitleToEpisodeTitle(Rule):
     def when(self, matches, context):
         titles = matches.named('title')
         title_groups = defaultdict(list)
-        for title in titles:
-            title_groups[title.value].append(title)
 
         episode_titles = []
         if len(title_groups) < 2:
