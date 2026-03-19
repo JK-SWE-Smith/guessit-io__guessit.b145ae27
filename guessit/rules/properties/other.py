@@ -246,39 +246,16 @@ class ValidateHardcodedSubs(Rule):
 
 class ValidateStreamingServiceNeighbor(Rule):
     """Validate streaming service's neighbors."""
-
     priority = 32
     consequence = RemoveMatch
 
     def when(self, matches, context):
-        to_remove = []
-        for match in matches.named('other',
-                                   predicate=lambda m: (m.initiator.name != 'source'
-                                                        and ('streaming_service.prefix' in m.tags
-                                                             or 'streaming_service.suffix' in m.tags))):
-            match = match.initiator
-            if not seps_after(match):
-                if 'streaming_service.prefix' in match.tags:
-                    next_match = matches.next(match, lambda m: m.name == 'streaming_service', 0)
-                    if next_match and not matches.holes(match.end, next_match.start,
-                                                        predicate=lambda m: m.value.strip(seps)):
-                        continue
-                if match.children:
-                    to_remove.extend(match.children)
-                to_remove.append(match)
-
-            elif not seps_before(match):
-                if 'streaming_service.suffix' in match.tags:
-                    previous_match = matches.previous(match, lambda m: m.name == 'streaming_service', 0)
-                    if previous_match and not matches.holes(previous_match.end, match.start,
-                                                            predicate=lambda m: m.value.strip(seps)):
-                        continue
-
-                if match.children:
-                    to_remove.extend(match.children)
-                to_remove.append(match)
-
-        return to_remove
+        ret = []
+        for streaming_service in matches.named('other', lambda match: 'streaming-service' in match.tags):
+            source_match = matches.previous(streaming_service, lambda match: match.initiator.name == 'source', 0)
+            if not source_match or matches.input_string[source_match.end:streaming_service.start].strip(seps):
+                ret.append(streaming_service)
+        return ret
 
 
 class ValidateAtEnd(Rule):
