@@ -214,6 +214,9 @@ def merge_options(*options):
 
         for options in options[1:]:
             if options:
+                for (option, value) in options.items():
+                    merge_option_value(option, value, merged)
+
                 pristine = options.get('pristine')
 
                 if pristine is True:
@@ -222,9 +225,6 @@ def merge_options(*options):
                     for to_reset in pristine:
                         if to_reset in merged:
                             del merged[to_reset]
-
-                for (option, value) in options.items():
-                    merge_option_value(option, value, merged)
 
     return merged
 
