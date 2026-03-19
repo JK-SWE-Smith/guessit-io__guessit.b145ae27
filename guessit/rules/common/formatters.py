@@ -65,26 +65,6 @@ def cleanup(input_string):
     indices = [i for i, letter in enumerate(clean_string) if letter in seps]
 
     dots = set()
-    if indices:
-        clean_list = list(clean_string)
-
-        potential_indices = []
-
-        for i in indices:
-            if _potential_before(i, input_string) and _potential_after(i, input_string):
-                potential_indices.append(i)
-
-        replace_indices = []
-
-        for potential_index in potential_indices:
-            if potential_index - 2 in potential_indices or potential_index + 2 in potential_indices:
-                replace_indices.append(potential_index)
-
-        if replace_indices:
-            for replace_index in replace_indices:
-                dots.add(input_string[replace_index])
-                clean_list[replace_index] = input_string[replace_index]
-            clean_string = ''.join(clean_list)
 
     clean_string = strip(clean_string, ''.join([c for c in seps if c not in dots]))
 
