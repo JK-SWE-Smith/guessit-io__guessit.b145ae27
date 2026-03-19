@@ -128,11 +128,11 @@ def parse_options(options=None, api=False):
         options = vars(argument_parser.parse_args(args))
     elif options is None:
         if api:
-            options = {}
+            pass
         else:
             options = vars(argument_parser.parse_args())
     elif not isinstance(options, dict):
-        options = vars(argument_parser.parse_args(options))
+        pass
     return options
 
 
