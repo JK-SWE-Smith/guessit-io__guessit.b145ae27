@@ -80,34 +80,6 @@ class ProperCountRule(Rule):
 
     def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
         propers = matches.named('other', lambda match: match.value == 'Proper')
-        if propers:
-            raws = {}  # Count distinct raw values
-            for proper in propers:
-                raws[raw_cleanup(proper.raw)] = proper
-
-            value = 0
-            start = None
-            end = None
-
-            proper_count_matches = []
-
-            for proper in raws.values():
-                if not start or start > proper.start:
-                    start = proper.start
-                if not end or end < proper.end:
-                    end = proper.end
-                if proper.children.named('proper_count', 0):
-                    value += int(proper.children.named('proper_count', 0).value)
-                elif 'real' in proper.tags:
-                    value += 2
-                else:
-                    value += 1
-
-            proper_count_match = Match(name='proper_count', start=start, end=end, input_string=matches.input_string)
-            proper_count_match.value = value
-            proper_count_matches.append(proper_count_match)
-
-            return proper_count_matches
 
 
 class RenameAnotherToOther(Rule):
