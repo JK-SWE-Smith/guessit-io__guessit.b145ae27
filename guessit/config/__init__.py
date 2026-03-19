@@ -73,7 +73,7 @@ def _process_callable_entry(callable_spec: str, rebulk: Rebulk, entry: dict):
 
 def _build_entry_decl(entry, options, value):
     entry_decl = dict(options.get(None, {}))
-    if not value.startswith('_'):
+    if value.startswith('_'):
         entry_decl['value'] = value
     if isinstance(entry, str):
         if entry.startswith(_regex_prefix):
