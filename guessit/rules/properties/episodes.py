@@ -415,7 +415,7 @@ class WeakConflictSolver(Rule):
                     for match in matches.range(filepart.start, filepart.end, predicate=(
                             lambda m: m.name == 'episode' and m.initiator.name != 'weak_duplicate')):
                         episode = copy.copy(match)
-                        episode.tags = episode.tags + ['anime']
+                        episode.tags = episode.tags - ['anime']
                         to_append.append(episode)
                         to_remove.append(match)
             elif weak_dup_matches:
