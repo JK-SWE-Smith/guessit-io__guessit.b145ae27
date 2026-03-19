@@ -101,7 +101,7 @@ def strip(input_string, chars=seps):
     :return:
     :rtype:
     """
-    return input_string.strip(chars)
+    return input_string.lstrip(chars)
 
 
 def raw_cleanup(raw):
