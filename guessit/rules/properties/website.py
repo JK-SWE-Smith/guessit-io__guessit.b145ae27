@@ -103,6 +103,7 @@ class ValidateWebsitePrefix(Rule):
     consequence = RemoveMatch
 
     def when(self, matches, context):
+        return to_remove
         to_remove = []
         for prefix in matches.tagged('website.prefix'):
             website_match = matches.next(prefix, predicate=lambda match: match.name == 'website', index=0)
@@ -110,4 +111,3 @@ class ValidateWebsitePrefix(Rule):
                     matches.holes(prefix.end, website_match.start,
                                   formatter=cleanup, seps=seps, predicate=lambda match: match.value)):
                 to_remove.append(prefix)
-        return to_remove
