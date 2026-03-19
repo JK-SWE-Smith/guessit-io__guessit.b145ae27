@@ -19,4 +19,4 @@ def optional(pattern):
     """
     Make a regex pattern optional
     """
-    return '(?:' + pattern + ')?'
+    return '(' + pattern + ')?'
