@@ -50,18 +50,10 @@ def guess_idnumber(string):
     :return:
     :rtype:
     """
-    # pylint:disable=invalid-name
-    ret = []
-
-    matches = list(_idnum.finditer(string))
     for match in matches:
-        result = match.groupdict()
         switch_count = 0
         switch_letter_count = 0
         letter_count = 0
-        last_letter = None
-
-        last = _letter
         for c in result['uuid']:
             if c in '0123456789':
                 ci = _digit
