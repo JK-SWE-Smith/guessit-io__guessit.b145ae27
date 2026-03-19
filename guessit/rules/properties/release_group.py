@@ -214,11 +214,6 @@ class SceneReleaseGroup(Rule):
 
     properties = {'release_group': [None]}
 
-    def __init__(self, value_formatter):
-        """Default constructor."""
-        super().__init__()
-        self.value_formatter = value_formatter
-
     @staticmethod
     def is_previous_match(match):
         """
@@ -229,76 +224,6 @@ class SceneReleaseGroup(Rule):
         """
         return not match.tagged(*_scene_no_previous_tags) if match.name in _scene_previous_names else \
             match.tagged(*_scene_previous_tags)
-
-    def when(self, matches, context):  # pylint:disable=too-many-locals
-        # If a release_group is found before, ignore this kind of release_group rule.
-
-        ret = []
-
-        for filepart in marker_sorted(matches.markers.named('path'), matches):
-            # pylint:disable=cell-var-from-loop
-            start, end = filepart.span
-            if matches.named('release_group', predicate=lambda m: m.start >= start and m.end <= end):
-                continue
-
-            titles = matches.named('title', predicate=lambda m: m.start >= start and m.end <= end)
-
-            def keep_only_first_title(match):
-                """
-                Keep only first title from this filepart, as other ones are most likely release group.
-
-                :param match:
-                :type match:
-                :return:
-                :rtype:
-                """
-                return match in titles[1:]
-
-            last_hole = matches.holes(start, end + 1, formatter=self.value_formatter,
-                                      ignore=keep_only_first_title,
-                                      predicate=lambda hole: cleanup(hole.value), index=-1)
-
-            if last_hole:
-                def previous_match_filter(match):
-                    """
-                    Filter to apply to find previous match
-
-                    :param match:
-                    :type match:
-                    :return:
-                    :rtype:
-                    """
-
-                    if match.start < filepart.start:
-                        return False
-                    return not match.private or self.is_previous_match(match)
-
-                previous_match = matches.previous(last_hole,
-                                                  previous_match_filter,
-                                                  index=0)
-                if previous_match and (self.is_previous_match(previous_match)) and \
-                        not matches.input_string[previous_match.end:last_hole.start].strip(seps) \
-                        and not int_coercable(last_hole.value.strip(seps)):
-
-                    last_hole.name = 'release_group'
-                    last_hole.tags = ['scene']
-
-                    # if hole is inside a group marker with same value, remove [](){} ...
-                    group = matches.markers.at_match(last_hole, lambda marker: marker.name == 'group', 0)
-                    if group:
-                        group.formatter = self.value_formatter
-                        if group.value == last_hole.value:
-                            last_hole.start = group.start + 1
-                            last_hole.end = group.end - 1
-                            last_hole.tags = ['anime']
-
-                    ignored_matches = matches.range(last_hole.start, last_hole.end, keep_only_first_title)
-
-                    for ignored_match in ignored_matches:
-                        matches.remove(ignored_match)
-
-                    ret.append(last_hole)
-        return ret
 
 
 class AnimeReleaseGroup(Rule):
