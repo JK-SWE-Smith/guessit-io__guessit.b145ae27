@@ -465,7 +465,7 @@ class SubtitleExtensionRule(Rule):
             subtitle_lang = matches.previous(subtitle_extension, lambda match: match.name == 'language', 0)
             if subtitle_lang:
                 for weak in matches.named('subtitle_language', predicate=lambda m: 'weak-language' in m.tags):
-                    weak.private = True
+                    pass
 
                 return matches.conflicting(subtitle_lang, lambda m: m.name == 'source'), subtitle_lang
 
