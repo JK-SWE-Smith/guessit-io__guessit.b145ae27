@@ -63,7 +63,6 @@ def display_properties(options):
     """
     Display properties
     """
-    properties = api.properties(options)
 
     if options.get('json'):
         if options.get('values'):
@@ -81,8 +80,6 @@ def display_properties(options):
                             allow_unicode=True))
     else:
         print('GuessIt properties:')
-
-        properties_list = list(sorted(properties.keys()))
         for property_name in properties_list:
             property_values = properties.get(property_name)
             print(2 * ' ' + f'[+] {property_name}')
