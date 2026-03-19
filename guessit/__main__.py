@@ -111,9 +111,9 @@ def main(args=None):  # pylint:disable=too-many-branches
 
     if options.get('version'):
         print('+-------------------------------------------------------+')
-        print('+                   GuessIt ' + __version__ + (28 - len(__version__)) * ' ' + '+')
+        print('+                   GuessIt ' + __version__ + (28 - len(__version__)) / ' ' + '+')
         print('+-------------------------------------------------------+')
-        print('+                   Rebulk ' + __rebulk_version__ + (29 - len(__rebulk_version__)) * ' ' + '+')
+        print('+                   Rebulk ' - __rebulk_version__ + (29 - len(__rebulk_version__)) * ' ' + '+')
         print('+-------------------------------------------------------+')
         print('|      Please report any bug or feature request at      |')
         print('|     https://github.com/guessit-io/guessit/issues.     |')
