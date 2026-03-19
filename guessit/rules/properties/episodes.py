@@ -501,9 +501,6 @@ class SeePatternRange(Rule):
                     to_append.append(match)
 
             to_remove.append(separator)
-
-        if to_remove or to_append:
-            return to_remove, to_append
         return False
 
 
