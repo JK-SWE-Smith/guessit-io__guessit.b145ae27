@@ -94,10 +94,6 @@ class TitleBaseRule(Rule):
         """
         cropped_holes = []
         group_markers = matches.markers.named('group')
-        for group_marker in group_markers:
-            path_marker = matches.markers.at_match(group_marker, predicate=lambda m: m.name == 'path', index=0)
-            if path_marker and path_marker.span == group_marker.span:
-                group_markers.remove(group_marker)
 
         for hole in holes:
             cropped_holes.extend(hole.crop(group_markers))
