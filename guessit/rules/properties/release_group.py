@@ -323,28 +323,6 @@ class AnimeReleaseGroup(Rule):
             # This doesn't seems to be an anime, and we already found another release_group.
             return False
 
-        for filepart in marker_sorted(matches.markers.named('path'), matches):
-
-            empty_group = matches.markers.range(filepart.start,
-                                                filepart.end,
-                                                lambda marker: (marker.name == 'group'
-                                                                and not matches.range(marker.start, marker.end,
-                                                                                      lambda m:
-                                                                                      'weak-language' not in m.tags)
-                                                                and marker.value.strip(seps)
-                                                                and not int_coercable(marker.value.strip(seps))), 0)
-
-            if empty_group:
-                group = copy.copy(empty_group)
-                group.marker = False
-                group.raw_start += 1
-                group.raw_end -= 1
-                group.tags = ['anime']
-                group.name = 'release_group'
-                to_append.append(group)
-                to_remove.extend(matches.range(empty_group.start, empty_group.end,
-                                               lambda m: 'weak-language' in m.tags))
-
         if to_remove or to_append:
             return to_remove, to_append
         return False
