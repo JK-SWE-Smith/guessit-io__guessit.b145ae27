@@ -288,52 +288,45 @@ class TitleBaseRule(Rule):
         return year_fileparts
 
     def when(self, matches, context):
-        to_append = []
-        to_remove = []
-
-        if matches.named(self.match_name, lambda match: 'expected' in match.tags):
+        """
+        Find title in fileparts.
+        :param matches: matches
+        :type matches: Matches
+        :param context: context
+        :type context: dict
+        :return: titles to append and remove
+        :rtype: tuple
+        """
+        fileparts = matches.markers.named('path')
+        if not fileparts:
             return False
 
-        fileparts = [filepart for filepart in list(marker_sorted(matches.markers.named('path'), matches))
-                     if not self.filepart_filter or self.filepart_filter(filepart, matches)]
-
+        # Try to get show title from subdirectory of a season only directory
         serie_name_filepart = self._serie_name_filepart(matches, fileparts)
-
-        serie_name_filepath_match = None
         if serie_name_filepart:
-            serie_name_filepath_match = self._serie_name_filepart_match(matches, context, serie_name_filepart,
-                                                                        to_append, to_remove)
+            to_append = []
+            to_remove = []
+            title = self._serie_name_filepart_match(matches, context, serie_name_filepart, to_append, to_remove)
+            if title:
+                return to_remove, to_append
 
-        # Force inclusion of fileparts containing the year
+        # Find title in fileparts with year
         year_fileparts = self._year_fileparts(matches, fileparts)
-
-        for filepart in fileparts:
-            try:
-                year_fileparts.remove(filepart)
-            except ValueError:
-                pass
-            titles = self.check_titles_in_filepart(filepart, matches, context)
-            if titles:
-                titles, to_remove_c = titles
-                if serie_name_filepath_match:
-                    for title_match in titles:
-                        if title_match.value != serie_name_filepath_match.value:
-                            title_match.name = 'episode_title'
-                to_append.extend(titles)
-                to_remove.extend(to_remove_c)
-                break
-
-        # Add title match in all fileparts containing the year.
         for filepart in year_fileparts:
-            titles = self.check_titles_in_filepart(filepart, matches, context)
-            if titles:
-                # pylint:disable=unbalanced-tuple-unpacking
-                titles, to_remove_c = titles
-                to_append.extend(titles)
-                to_remove.extend(to_remove_c)
+            result = self.check_titles_in_filepart(filepart, matches, context)
+            if result:
+                titles, to_remove = result
+                return to_remove, titles
 
-        if to_append or to_remove:
-            return to_append, to_remove
+        # Find title in other fileparts
+        for filepart in fileparts:
+            if filepart in year_fileparts:
+                continue
+            result = self.check_titles_in_filepart(filepart, matches, context)
+            if result:
+                titles, to_remove = result
+                return to_remove, titles
+
         return False
 
 
