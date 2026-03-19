@@ -13,7 +13,7 @@ from ..common.validators import seps_surround
 from ...config import load_config_patterns
 
 
-def bit_rate(config):  # pylint:disable=unused-argument
+def bit_rate(config):
     """
     Builder for rebulk object.
 
@@ -22,16 +22,52 @@ def bit_rate(config):  # pylint:disable=unused-argument
     :return: Created Rebulk object
     :rtype: Rebulk
     """
-    rebulk = Rebulk(disabled=lambda context: (is_disabled(context, 'audio_bit_rate')
-                                              and is_disabled(context, 'video_bit_rate')))
-    rebulk = rebulk.regex_defaults(flags=re.IGNORECASE, abbreviations=[dash])
-    rebulk.defaults(name='audio_bit_rate', validator=seps_surround)
+    from rebulk.match import Match
+    from rebulk.utils import Units
 
-    load_config_patterns(rebulk, config.get('bit_rate'))
+    def bitrate_value(match):
+        """
+        Convert bitrate match to proper value object.
+        """
+        magnitude = match.group(1)
+        if magnitude:
+            magnitude = float(magnitude.replace(',', '.'))
+        else:
+            magnitude = 1.0
 
-    rebulk.rules(BitRateTypeRule)
+        units = match.group(2).lower()
+        if units.startswith('k'):
+            units = 'Kbps'
+        elif units.startswith('m'):
+            units = 'Mbps'
+        elif units.startswith('g'):
+            units = 'Gbps'
+        else:
+            units = 'bps'
 
-    return rebulk
+        return Units(magnitude, units)
+
+    return (
+        Rebulk(config).regex_defaults(flags=re.IGNORECASE).string_defaults(separator=None).regex(
+            'video_bit_rate',
+            pattern=r'(\d+\.?\d*|\.\d+)\s*(K|M|G)?(?:bps|bit/s)',
+            validator=seps_surround,
+            value=bitrate_value,
+            children=True,
+            private_parent=True,
+            validate_all=True,
+            require_parent=True,
+        ).regex(
+            'audio_bit_rate',
+            pattern=r'(\d+\.?\d*|\.\d+)\s*(K|M|G)?(?:bps|bit/s)',
+            validator=seps_surround,
+            value=bitrate_value,
+            children=True,
+            private_parent=True,
+            validate_all=True,
+            require_parent=True,
+        ).rules(BitRateTypeRule)
+    )
 
 
 class BitRateTypeRule(Rule):
@@ -53,10 +89,6 @@ class BitRateTypeRule(Rule):
                                             predicate=lambda m: m.name in ('source', 'screen_size', 'video_codec'))
                 if previous and not matches.holes(previous.end, match.start, predicate=lambda m: m.value.strip(seps)):
                     after = matches.next(match, index=0, predicate=lambda m: m.name == 'audio_codec')
-                    if after and not matches.holes(match.end, after.start, predicate=lambda m: m.value.strip(seps)):
-                        bitrate = match.value
-                        if bitrate.units == 'Kbps' or (bitrate.units == 'Mbps' and bitrate.magnitude < 10):
-                            continue
 
                     if video_bit_rate_disabled:
                         to_remove.append(match)
