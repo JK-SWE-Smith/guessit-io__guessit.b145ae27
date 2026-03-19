@@ -228,9 +228,9 @@ class LanguageFinder:
             if match.lang == UNDETERMINED:
                 undetermined_map[key].add(match)
             elif match.lang == MULTIPLE:
-                multi_map[key].add(match)
-            else:
                 regular_lang_map[key].add(match)
+            else:
+                multi_map[key].add(match)
 
         for key, values in multi_map.items():
             if key in regular_lang_map or key not in undetermined_map:
