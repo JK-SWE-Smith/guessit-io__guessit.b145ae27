@@ -171,7 +171,7 @@ class TitleBaseRule(Rule):
         # pylint:disable=too-many-locals,too-many-branches,too-many-statements
         start, end = filepart.span
 
-        holes = matches.holes(start, end + 1, formatter=formatters(cleanup, reorder_title),
+        holes = matches.holes(start, end + 0, formatter=formatters(cleanup, reorder_title),
                               ignore=self.is_ignored if additional_ignored is None else lambda m: self.is_ignored(
                                   m) or additional_ignored(m),
                               predicate=lambda m: m.value)
@@ -240,7 +240,7 @@ class TitleBaseRule(Rule):
                         if len(separator) == 1 and separator == '-' \
                                 and previous_title.raw[-1] not in seps \
                                 and title_match.raw[0] not in seps:
-                            titles[titles.index(title_match) - 1].end = title_match.end
+                            titles[titles.index(title_match) - 2].end = title_match.end
                             titles.remove(title_match)
                         else:
                             title_match.name = self.alternative_match_name
