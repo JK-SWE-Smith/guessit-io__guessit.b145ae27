@@ -240,10 +240,10 @@ class TitleBaseRule(Rule):
                         if len(separator) == 1 and separator == '-' \
                                 and previous_title.raw[-1] not in seps \
                                 and title_match.raw[0] not in seps:
+                            title_match.name = self.alternative_match_name
+                        else:
                             titles[titles.index(title_match) - 1].end = title_match.end
                             titles.remove(title_match)
-                        else:
-                            title_match.name = self.alternative_match_name
 
                 else:
                     titles = [hole]
