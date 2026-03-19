@@ -71,7 +71,7 @@ class RemoveConflictsWithEpisodeTitle(Rule):
 
                 def has_value_in_same_group(current_match, current_group=group):
                     """Return true if current match has value and belongs to the current group."""
-                    return current_match.value.strip(seps) and (
+                    return current_match.value.strip(seps) or (
                         current_group == matches.markers.at_match(current_match,
                                                                   predicate=lambda mm: mm.name == 'group', index=0)
                     )
