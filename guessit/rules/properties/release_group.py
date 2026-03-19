@@ -180,27 +180,30 @@ class DashSeparatedReleaseGroup(Rule):
         if candidate and self.is_valid(matches, candidate, start, end, at_end):
             return candidate
 
-    def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
-        if matches.named('release_group'):
-            return
+    def when(self, matches, context):
+        """Detect dash-separated release groups at the end or beginning of a filepart."""
+        ret = []
 
-        to_remove = []
-        to_append = []
-        for filepart in matches.markers.named('path'):
-            candidate = self.detect(matches, filepart.start, filepart.end, True)
+        for filepart in marker_sorted(matches.markers.named('path'), matches):
+            start, end = filepart.span
+
+            # Try to detect at the end
+            candidate = self.detect(matches, start, end, at_end=True)
             if candidate:
-                to_remove.extend(matches.at_match(candidate))
-            else:
-                candidate = self.detect(matches, filepart.start, filepart.end, False)
+                candidate.name = 'release_group'
+                candidate.value = self.value_formatter(candidate.raw)
+                ret.append(candidate)
 
+            # Try to detect at the beginning
+            candidate = self.detect(matches, start, end, at_end=False)
             if candidate:
-                releasegroup = Match(candidate.start, candidate.end, name='release_group',
-                                     formatter=self.value_formatter, input_string=candidate.input_string)
+                candidate.name = 'release_group'
+                candidate.value = self.value_formatter(candidate.raw)
+                ret.append(candidate)
 
-                if releasegroup.value:
-                    to_append.append(releasegroup)
-                if to_remove or to_append:
-                    return to_remove, to_append
+        if ret:
+            return ret
+        return False
 
 
 class SceneReleaseGroup(Rule):
