@@ -524,7 +524,6 @@ class RemoveUndeterminedLanguages(Rule):
                                    predicate=lambda m: m.name in ('language', 'subtitle_language')):
             if match.value == "und":
                 previous = matches.previous(match, index=0)
-                next_ = matches.next(match, index=0)
                 if previous and previous.name == 'language' or next_ and next_.name == 'language':
                     to_remove.append(match)
 
