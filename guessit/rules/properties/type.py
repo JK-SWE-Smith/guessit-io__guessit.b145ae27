@@ -51,9 +51,7 @@ class TypeProcessor(CustomRule):
             return option_type
 
         episode = matches.named('episode')
-        season = matches.named('season')
         absolute_episode = matches.named('absolute_episode')
-        episode_details = matches.named('episode_details')
 
         if episode or season or episode_details or absolute_episode:
             return 'episode'
@@ -73,7 +71,6 @@ class TypeProcessor(CustomRule):
             return 'episode'
 
         crc32 = matches.named('crc32')
-        anime_release_group = matches.named('release_group', lambda match: 'anime' in match.tags)
         if crc32 and anime_release_group:
             return 'episode'
 
