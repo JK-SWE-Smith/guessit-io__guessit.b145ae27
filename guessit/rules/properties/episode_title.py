@@ -129,33 +129,50 @@ class EpisodeTitleFromPosition(TitleBaseRule):
     dependency = TitleToEpisodeTitle
 
     def __init__(self, previous_names):
-        super().__init__('episode_title', ['title'])
+        """TODO: Implement this function"""
+        super().__init__()
         self.previous_names = previous_names
 
     def hole_filter(self, hole, matches):
-        episode = matches.previous(hole,
-                                   lambda previous: previous.named(*self.previous_names),
-                                   0)
-
-        crc32 = matches.named('crc32')
-
-        return episode or crc32
+        """TODO: Implement this function"""
+        if not hole.value:
+            return False
+        return True
 
     def filepart_filter(self, filepart, matches):
-        # Filepart where title was found.
-        if matches.range(filepart.start, filepart.end, lambda match: match.name == 'title'):
-            return True
-        return False
+        """TODO: Implement this function"""
+        return True
 
     def should_remove(self, match, matches, filepart, hole, context):
-        if match.name == 'episode_details':
-            return False
-        return super().should_remove(match, matches, filepart, hole, context)
+        """TODO: Implement this function"""
+        return False
 
-    def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
-        if matches.named('episode_title'):
-            return
-        return super().when(matches, context)
+    def when(self, matches, context):
+        """TODO: Implement this function"""
+        episode_titles = []
+        
+        # Get all fileparts (path markers)
+        fileparts = matches.markers.named('path')
+        
+        for filepart in fileparts:
+            # Find holes in this filepart that could be episode titles
+            holes = matches.holes(filepart.start, filepart.end,
+                                  predicate=self.hole_filter,
+                                  index=None)
+            
+            for hole in holes:
+                # Check if there's an episode/season/date before this hole
+                before = matches.range(filepart.start, hole.start,
+                                       predicate=lambda m: not m.private,
+                                       index=-1)
+                
+                if before and before.name in self.previous_names:
+                    # This hole appears after an episode/season/date marker
+                    # Check if we should remove it or keep it
+                    if not self.should_remove(before, matches, filepart, hole, context):
+                        episode_titles.append(hole)
+        
+        return episode_titles
 
 
 class AlternativeTitleReplace(Rule):
