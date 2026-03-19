@@ -49,8 +49,6 @@ def episodes(config):
             return True
 
         seasons = matches.named('season')
-        if len(seasons) > 1 and abs(seasons[-1].value - seasons[-2].value) > season_max_range:
-            return True
         return False
 
     def season_episode_conflict_solver(match, other):
@@ -71,13 +69,6 @@ def episodes(config):
                     and not match.initiator.children.named(match.name + 'Marker')) or (
                         other.name == 'screen_size' and not int_coercable(other.raw)):
                     return match
-                if other.name in ('season', 'episode') and match.initiator != other.initiator:
-                    if (match.initiator.name in ('weak_episode', 'weak_duplicate')
-                            and other.initiator.name in ('weak_episode', 'weak_duplicate')):
-                        return '__default__'
-                    for current in (match, other):
-                        if 'weak-episode' in current.tags or 'x' in current.initiator.raw.lower():
-                            return current
         return '__default__'
 
     def ordering_validator(match):
@@ -89,13 +80,7 @@ def episodes(config):
         """
         values = match.children.to_dict()
         if 'season' in values and is_iterable(values['season']):
-            # Season numbers must be in natural order to be validated.
-            if not list(sorted(values['season'])) == values['season']:
-                return False
-        if 'episode' in values and is_iterable(values['episode']):
-            # Season numbers must be in natural order to be validated.
-            if not list(sorted(values['episode'])) == values['episode']:
-                return False
+            pass
 
         def is_consecutive(property_name):
             """
