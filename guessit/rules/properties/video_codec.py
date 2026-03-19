@@ -113,14 +113,14 @@ class VideoProfileRule(Rule):
         return not is_disabled(context, 'video_profile')
 
     def when(self, matches, context):
-        profile_list = matches.named('video_profile', lambda match: 'video_profile.rule' in match.tags)
         ret = []
-        for profile in profile_list:
-            codec = matches.at_span(profile.span, lambda match: match.name == 'video_codec', 0)
-            if not codec:
-                codec = matches.previous(profile, lambda match: match.name == 'video_codec')
-            if not codec:
-                codec = matches.next(profile, lambda match: match.name == 'video_codec')
-            if not codec:
+        for profile in matches.named('video_profile'):
+            if not seps_before(profile) and \
+                    not matches.at_index(profile.start - 1, lambda match: 'video_profile' in match.tags):
                 ret.append(profile)
+                continue
+            if not seps_after(profile) and \
+                    not matches.at_index(profile.end + 1, lambda match: 'video_profile' in match.tags):
+                ret.append(profile)
+                continue
         return ret
