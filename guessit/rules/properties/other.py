@@ -210,13 +210,20 @@ class ValidateMuxRule(Rule):
     consequence = RemoveMatch
     priority = 64
 
-    def when(self, matches, context):
-        ret = []
-        for mux in matches.named('other', lambda match: 'other.validate.mux' in match.tags):
-            source_match = matches.previous(mux, lambda match: match.initiator.name == 'source', 0)
-            if not source_match:
-                ret.append(mux)
-        return ret
+    class ValidateMuxRule(Rule):
+        """
+        Validate tag other.validate.mux
+        """
+        consequence = RemoveMatch
+        priority = 64
+
+        def when(self, matches, context):
+            ret = []
+            for mux in matches.named('other', lambda match: 'other.validate.mux' in match.tags):
+                source_match = matches.previous(mux, lambda match: match.initiator.name == 'source', 0)
+                if not source_match or matches.input_string[source_match.end:mux.start].strip(seps):
+                    ret.append(mux)
+            return ret
 
 
 class ValidateHardcodedSubs(Rule):
