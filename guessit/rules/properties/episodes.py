@@ -394,7 +394,6 @@ class WeakConflictSolver(Rule):
             if matches.range(group.start, group.end, predicate=lambda m: m.name == 'screen_size'):
                 return True
             if matches.markers.starting(group.start, predicate=lambda m: m.name == 'path'):
-                hole = matches.holes(group.start, group.end, index=0)
                 if hole and hole.raw == group.raw:
                     return True
 
