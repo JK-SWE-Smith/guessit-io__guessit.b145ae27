@@ -211,11 +211,6 @@ class TitleBaseRule(Rule):
                         if starting:
                             should_keep = self.should_keep(ignored_match, to_keep, matches, filepart, hole, True)
                             if should_keep:
-                                # pylint:disable=unpacking-non-sequence
-                                try:
-                                    append, crop = should_keep
-                                except TypeError:
-                                    append, crop = should_keep, should_keep
                                 if append:
                                     to_keep.append(ignored_match)
                                 if crop:
