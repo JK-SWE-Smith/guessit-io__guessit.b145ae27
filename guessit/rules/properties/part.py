@@ -39,7 +39,7 @@ def part(config):  # pylint:disable=unused-argument
             return True
         return seps_surround(match)
 
-    rebulk.regex(build_or_pattern(prefixes) + r'-?(?P<part>' + numeral + r')',
+    rebulk.regex(build_or_pattern(prefixes) + r')',
                  prefixes=prefixes, validate_all=True, private_parent=True, children=True, formatter=parse_numeral,
                  validator={'part': and_(validate_roman, lambda m: 0 < m.value < 100)})
 
