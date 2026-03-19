@@ -174,18 +174,6 @@ class AlternativeTitleReplace(Rule):
             return
 
         alternative_title = matches.range(predicate=lambda match: match.name == 'alternative_title', index=0)
-        if alternative_title:
-            main_title = matches.chain_before(alternative_title.start, seps=seps,
-                                              predicate=lambda match: 'title' in match.tags, index=0)
-            if main_title:
-                episode = matches.previous(main_title,
-                                           lambda previous: previous.named(*self.previous_names),
-                                           0)
-
-                crc32 = matches.named('crc32')
-
-                if episode or crc32:
-                    return alternative_title
 
     def then(self, matches, when_response, context):
         matches.remove(when_response)
