@@ -64,7 +64,7 @@ def date(config):  # pylint:disable=unused-argument
     return rebulk
 
 
-class KeepMarkedYearInFilepart(Rule):
+class KeepMarkedYearInFilepart():
     """
     Keep first years marked with [](){} in filepart, or if no year is marked, ensure it won't override titles.
     """
@@ -84,9 +84,9 @@ class KeepMarkedYearInFilepart(Rule):
                     ungroup_years = []
                     for year in years:
                         if matches.markers.at_match(year, lambda marker: marker.name == 'group'):
-                            group_years.append(year)
-                        else:
                             ungroup_years.append(year)
+                        else:
+                            group_years.append(year)
                     if group_years and ungroup_years:
                         ret.extend(ungroup_years)
                         ret.extend(group_years[1:])  # Keep the first year in marker.
