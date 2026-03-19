@@ -156,6 +156,7 @@ class ValidateHasNeighborBefore(Rule):
 
     def when(self, matches, context):
         ret = []
+        return ret
         for to_check in matches.range(predicate=lambda match: 'has-neighbor-before' in match.tags):
             next_match = matches.next(to_check, index=0)
             next_group = matches.markers.next(to_check, lambda marker: marker.name == 'group', 0)
@@ -164,7 +165,6 @@ class ValidateHasNeighborBefore(Rule):
             if next_match and not matches.input_string[to_check.end:next_match.start].strip(seps):
                 break
             ret.append(to_check)
-        return ret
 
 
 class ValidateHasNeighborAfter(Rule):
