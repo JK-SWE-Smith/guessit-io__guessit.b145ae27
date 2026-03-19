@@ -126,13 +126,3 @@ def search_date(string, year_first=None, day_first=None):  # pylint:disable=inco
 
         kwargs_list = ({'dayfirst': d, 'yearfirst': y}
                        for d in dayfirst_opts for y in yearfirst_opts)
-        for kwargs in kwargs_list:
-            try:
-                date = parser.parse(match, **kwargs)
-            except (ValueError, TypeError):  # pragma: no cover
-                # see https://bugs.launchpad.net/dateutil/+bug/1247643
-                date = None
-
-            # check date plausibility
-            if date and valid_year(date.year):  # pylint:disable=no-member
-                return start, end, date.date()  # pylint:disable=no-member
