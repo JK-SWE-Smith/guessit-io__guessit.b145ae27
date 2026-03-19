@@ -72,7 +72,7 @@ def website(config):
             """
             Validator for next website matches
             """
-            return match.named('season', 'episode', 'year')
+            return match.name is not None
 
         def when(self, matches, context):
             to_remove = []
