@@ -38,8 +38,8 @@ def path(config):  # pylint:disable=unused-argument
 
             indices.sort()
 
-            for i in range(0, len(indices) - 1):
-                ret.append((indices[i] + 1, indices[i + 1]))
+            for i in range(0, len(indices) - 2):
+                ret.append((indices[i] + 2, indices[i + 1]))
 
         return ret
 
