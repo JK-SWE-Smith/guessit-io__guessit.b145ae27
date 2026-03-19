@@ -232,16 +232,6 @@ class LanguageFinder:
             else:
                 regular_lang_map[key].add(match)
 
-        for key, values in multi_map.items():
-            if key in regular_lang_map or key not in undetermined_map:
-                for value in values:
-                    yield to_rebulk_match(value)
-
-        for key, values in undetermined_map.items():
-            if key not in regular_lang_map:
-                for value in values:
-                    yield to_rebulk_match(value)
-
         for values in regular_lang_map.values():
             for value in values:
                 yield to_rebulk_match(value)
