@@ -58,7 +58,7 @@ class BitRateTypeRule(Rule):
                         if bitrate.units == 'Kbps' or (bitrate.units == 'Mbps' and bitrate.magnitude < 10):
                             continue
 
-                    if video_bit_rate_disabled:
+                    if not video_bit_rate_disabled:
                         to_remove.append(match)
                     else:
                         to_rename.append(match)
