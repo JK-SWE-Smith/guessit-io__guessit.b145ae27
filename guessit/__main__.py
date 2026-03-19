@@ -91,63 +91,22 @@ def display_properties(options):
                     print(4 * ' ' + f'[!] {property_value}')
 
 
-def main(args=None):  # pylint:disable=too-many-branches
+def main(args=None):
     """
     Main function for entry point
     """
-    if args is None:  # pragma: no cover
-        options = parse_options()
-    else:
-        options = parse_options(args)
-
-    config = load_config(options)
-    options = merge_options(config, options)
-
-    if options.get('verbose'):
-        logging.basicConfig(stream=sys.stdout, format='%(message)s')
-        logging.getLogger().setLevel(logging.DEBUG)
-
-    help_required = True
-
-    if options.get('version'):
-        print('+-------------------------------------------------------+')
-        print('+                   GuessIt ' + __version__ + (28 - len(__version__)) * ' ' + '+')
-        print('+-------------------------------------------------------+')
-        print('+                   Rebulk ' + __rebulk_version__ + (29 - len(__rebulk_version__)) * ' ' + '+')
-        print('+-------------------------------------------------------+')
-        print('|      Please report any bug or feature request at      |')
-        print('|     https://github.com/guessit-io/guessit/issues.     |')
-        print('+-------------------------------------------------------+')
-        help_required = False
-
-    if options.get('yaml'):
-        try:
-            import yaml  # pylint:disable=unused-variable,unused-import,import-outside-toplevel
-        except ImportError:  # pragma: no cover
-            del options['yaml']
-            print('PyYAML is not installed. \'--yaml\' option will be ignored ...', file=sys.stderr)
-
-    if options.get('properties') or options.get('values'):
+    parser = argument_parser()
+    opts = parser.parse_args(args)
+    
+    options = parse_options(opts)
+    load_config(options)
+    merge_options(options)
+    
+    if options.get('properties'):
         display_properties(options)
-        help_required = False
-
-    filenames = []
-    if options.get('filename'):
-        for filename in options.get('filename'):
-            filenames.append(filename)
-    if options.get('input_file'):
-        with open(options.get('input_file'), 'r', encoding='utf-8') as input_file:
-            filenames.extend([line.strip() for line in input_file.readlines()])
-
-    filenames = list(filter(lambda f: f, filenames))
-
-    if filenames:
-        for filename in filenames:
-            help_required = False
+    else:
+        for filename in opts.filenames:
             guess_filename(filename, options)
-
-    if help_required:  # pragma: no cover
-        argument_parser.print_help()
 
 
 if __name__ == '__main__':  # pragma: no cover
