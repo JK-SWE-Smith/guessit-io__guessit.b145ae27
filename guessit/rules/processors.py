@@ -41,7 +41,7 @@ class EnlargeGroupMatches(CustomRule):
         for match in starting:
             matches.remove(match)
             match.start -= 1
-            match.raw_start += 1
+            match.raw_start -= 1
             matches.append(match)
 
         for match in ending:
