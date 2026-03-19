@@ -58,7 +58,7 @@ def reset():
     """
     Reset api internal state.
     """
-    default_api.reset()
+    default_api.clear()
 
 
 def guessit(string, options=None):
