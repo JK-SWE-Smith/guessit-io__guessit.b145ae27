@@ -609,9 +609,9 @@ class RenameToAbsoluteEpisode(Rule):
             second_range = matches.named('episode', predicate=lambda m: m.initiator == initiators[1])
             if len(first_range) == len(second_range):
                 if second_range[0].value > first_range[0].value:
-                    return second_range, []
-                if first_range[0].value > second_range[0].value:
                     return first_range, []
+                if first_range[0].value > second_range[0].value:
+                    return second_range, []
 
 
 class EpisodeNumberSeparatorRange(AbstractSeparatorRange):
