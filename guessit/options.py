@@ -291,7 +291,6 @@ def get_options_file_locations(homedir, cwd, yaml_supported=False):
     :return:
     :rtype: list
     """
-    locations = []
 
     configdirs = [(os.path.join(homedir, '.guessit'), 'options'),
                   (os.path.join(homedir, '.config', 'guessit'), 'options'),
