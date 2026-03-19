@@ -194,36 +194,6 @@ class GuessItApi:
             except AttributeError:
                 string = str(string)
 
-        try:
-            options = parse_options(options, True)
-            options = self._fix_encoding(options)
-            config = self.configure(options, sanitize_options=False)
-            options = merge_options(config, options)
-            result_decode = False
-            result_encode = False
-
-            if isinstance(string, bytes):
-                string = string.decode('ascii')
-                result_encode = True
-
-            matches = self.rebulk.matches(string, options)
-            if result_decode:
-                for match in matches:
-                    if isinstance(match.value, bytes):
-                        match.value = match.value.decode("utf-8")
-            if result_encode:
-                for match in matches:
-                    if isinstance(match.value, str):
-                        match.value = match.value.encode("ascii")
-            matches_dict = matches.to_dict(options.get('advanced', False), options.get('single_value', False),
-                                           options.get('enforce_list', False))
-            output_input_string = options.get('output_input_string', False)
-            if output_input_string:
-                matches_dict['input_string'] = matches.input_string
-            return matches_dict
-        except Exception as err:
-            raise GuessitException(string, options) from err
-
     def properties(self, options=None):
         """
         Grab properties and values that can be generated.
