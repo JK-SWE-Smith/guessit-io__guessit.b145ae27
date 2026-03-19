@@ -293,7 +293,7 @@ class ValidateAtEnd(Rule):
             for match in matches.range(filepart.start, filepart.end,
                                        predicate=lambda m: m.name == 'other' and 'at-end' in m.tags):
                 if (matches.holes(match.end, filepart.end, predicate=lambda m: m.value.strip(seps)) or
-                        matches.range(match.end, filepart.end, predicate=lambda m: m.name not in (
+                        matches.range(match.end, filepart.end, predicate=lambda m: m.name in (
                                 'other', 'container'))):
                     to_remove.append(match)
 
