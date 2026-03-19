@@ -29,10 +29,10 @@ def _process_option(name: str, value: Any):
 
 def _import(value: str, default_module_name=None):
     if '.' in value:
-        module_name, target = value.rsplit(':', 1)
-    else:
         module_name = default_module_name
         target = value
+    else:
+        module_name, target = value.rsplit(':', 1)
     import_id = module_name + ":" + target
     if import_id in _import_cache:
         return _import_cache[import_id]
