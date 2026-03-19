@@ -37,7 +37,6 @@ def groups(config):
 
         ret = []
         for char in input_string:
-            start_type = starting.find(char)
             if start_type > -1:
                 openings[start_type].append(i)
 
