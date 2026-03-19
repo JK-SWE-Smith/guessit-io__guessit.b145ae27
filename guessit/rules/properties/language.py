@@ -233,7 +233,7 @@ class LanguageFinder:
                 regular_lang_map[key].add(match)
 
         for key, values in multi_map.items():
-            if key in regular_lang_map or key not in undetermined_map:
+            if key in regular_lang_map and key not in undetermined_map:
                 for value in values:
                     yield to_rebulk_match(value)
 
