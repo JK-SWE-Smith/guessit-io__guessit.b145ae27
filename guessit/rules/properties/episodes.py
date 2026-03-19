@@ -142,15 +142,12 @@ def episodes(config):
     of_words = config['of_words']
     all_words = config['all_words']
     season_markers = config['season_markers']
-    season_ep_markers = config['season_ep_markers']
-    disc_markers = config['disc_markers']
     episode_markers = config['episode_markers']
     range_separators = config['range_separators']
     weak_discrete_separators = list(sep for sep in seps_no_fs if sep not in range_separators)
     strong_discrete_separators = config['discrete_separators']
     discrete_separators = strong_discrete_separators + weak_discrete_separators
     episode_max_range = config['episode_max_range']
-    season_max_range = config['season_max_range']
     max_range_gap = config['max_range_gap']
 
     rebulk = Rebulk() \
