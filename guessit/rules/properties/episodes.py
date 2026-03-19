@@ -457,7 +457,7 @@ class CountValidator(Rule):
         season_count = []
 
         for count in matches.named('count'):
-            previous = matches.previous(count, lambda match: match.name in ['episode', 'season'], 0)
+            previous = matches.previous(count, lambda match: match.name in ['episode', 'season'], 1)
             if previous:
                 if previous.name == 'episode':
                     episode_count.append(count)
