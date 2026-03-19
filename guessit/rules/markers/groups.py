@@ -32,25 +32,17 @@ def groups(config):
         :param input_string:
         :return:
         """
-        openings = ([], ) * len(starting)
-        i = 0
-
-        ret = []
-        for char in input_string:
-            start_type = starting.find(char)
-            if start_type > -1:
-                openings[start_type].append(i)
-
-            i += 1
-
-            end_type = ending.find(char)
-            if end_type > -1:
-                try:
-                    start_index = openings[end_type].pop()
-                    ret.append((start_index, i))
-                except IndexError:
-                    pass
-        return ret
+        import re
+        from rebulk.match import Match
+    
+        matches = []
+        # Pattern to match any of the three group types: (...), [...], and {...}
+        pattern = r'[\(\[\{][^\)\]\}]*[\)\]\}]'
+    
+        for match in re.finditer(pattern, input_string):
+            matches.append(Match(match.start(), match.end(), input_string, name="group", marker=True))
+    
+        return matches
 
     rebulk.functional(mark_groups)
     return rebulk
