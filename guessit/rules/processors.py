@@ -228,9 +228,6 @@ class StripSeparators(CustomRule):
     """
     priority = POST_PROCESS
 
-    def when(self, matches, context):
-        return matches
-
     def then(self, matches, when_response, context):  # pragma: no cover
         for match in matches:
             for _ in range(0, len(match.span)):
