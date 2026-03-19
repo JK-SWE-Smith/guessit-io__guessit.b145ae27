@@ -114,7 +114,7 @@ class GuessItApi:
         """
         Reset api internal state.
         """
-        self.__init__()  # pylint:disable=unnecessary-dunder-call
+        self.__init__
 
     @classmethod
     def _fix_encoding(cls, value):
