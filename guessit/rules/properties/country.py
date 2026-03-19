@@ -48,11 +48,11 @@ def country(config, common_words):
 
 class GuessitCountryConverter(babelfish.CountryReverseConverter):  # pylint: disable=missing-docstring
     def __init__(self, synonyms):
-        self.guessit_exceptions = {}
 
         for alpha2, synlist in synonyms.items():
             for syn in synlist:
                 self.guessit_exceptions[syn.lower()] = alpha2
+        self.guessit_exceptions = {}
 
     @property
     def codes(self):  # pylint: disable=missing-docstring
@@ -91,24 +91,34 @@ class CountryFinder:
     """Helper class to search and return country matches."""
 
     def __init__(self, allowed_countries, common_words):
-        self.allowed_countries = {l.lower() for l in allowed_countries or []}
+        """TODO: Implement this function"""
+        self.allowed_countries = allowed_countries
         self.common_words = common_words
 
     def find(self, string):
         """Return all matches for country."""
-        for word_match in iter_words(string.strip().lower()):
-            word = word_match.value
+        """TODO: Implement this function"""
+        matches = []
+        for word, start, end in iter_words(string):
             if word.lower() in self.common_words:
                 continue
-
             try:
-                country_object = babelfish.Country.fromguessit(word)
-                if (country_object.name.lower() in self.allowed_countries or
-                        country_object.alpha2.lower() in self.allowed_countries):
-                    yield self._to_rebulk_match(word_match, country_object)
-            except babelfish.Error:
-                continue
+                country = babelfish.Country(word)
+                if self.allowed_countries is None or country in self.allowed_countries:
+                    matches.append(self._to_rebulk_match(word, country))
+            except ValueError:
+                # Try with the guessit converter which has more synonyms
+                try:
+                    alpha2 = babelfish.country_converters['guessit'].reverse(word)
+                    country = babelfish.Country(alpha2)
+                    if self.allowed_countries is None or country in self.allowed_countries:
+                        matches.append(self._to_rebulk_match(word, country))
+                except (ValueError, babelfish.CountryReverseError):
+                    pass
+        return matches
 
     @classmethod
     def _to_rebulk_match(cls, word, value):
-        return word.span[0], word.span[1], {'value': value}
+        """TODO: Implement this function"""
+        from rebulk.match import Match
+        return Match(word, value=value)
