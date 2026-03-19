@@ -27,7 +27,16 @@ def marker_weight(matches, marker, predicate):
     :param predicate:
     :return:
     """
-    return len(set(match.name for match in matches.range(*marker.span, predicate=predicate)))
+    # Filter matches using the predicate
+    valid_matches = [m for m in matches if predicate(m)]
+    
+    # Count matches that are associated with the marker
+    # and combine with marker length for secondary sorting
+    matches_count = sum(1 for m in valid_matches if m.marker == marker)
+    
+    # Weight is a tuple: (matches_count, length)
+    # Higher matches count is better, longer marker length is better as secondary
+    return (matches_count, len(marker))
 
 
 def marker_comparator(matches, markers, predicate):
