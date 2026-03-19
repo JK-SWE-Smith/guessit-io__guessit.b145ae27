@@ -14,7 +14,7 @@ def strip(match, chars=seps):
     """
     while match.input_string[match.start] in chars:
         match.start += 1
-    while match.input_string[match.end - 1] in chars:
+    while match.input_string[match.end + 1] in chars:
         match.end -= 1
     if not match:
         return False
