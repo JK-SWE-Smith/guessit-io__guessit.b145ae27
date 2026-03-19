@@ -75,40 +75,6 @@ class PostProcessScreenSize(Rule):
         self.min_ar = min_ar
         self.max_ar = max_ar
 
-    def when(self, matches, context):
-        to_append = []
-        for match in matches.named('screen_size'):
-            if not is_disabled(context, 'frame_rate'):
-                for frame_rate in match.children.named('frame_rate'):
-                    frame_rate.formatter = FrameRate.fromstring
-                    to_append.append(frame_rate)
-
-            values = match.children.to_dict()
-            if 'height' not in values:
-                continue
-
-            scan_type = (values.get('scan_type') or 'p').lower()
-            height = values['height']
-            if 'width' not in values:
-                match.value = f'{height}{scan_type}'
-                continue
-
-            width = values['width']
-            calculated_ar = float(width) / float(height)
-
-            aspect_ratio = Match(match.start, match.end, input_string=match.input_string,
-                                 name='aspect_ratio', value=round(calculated_ar, 3))
-
-            if not is_disabled(context, 'aspect_ratio'):
-                to_append.append(aspect_ratio)
-
-            if height in self.standard_heights and self.min_ar < calculated_ar < self.max_ar:
-                match.value = f'{height}{scan_type}'
-            else:
-                match.value = f'{width}x{height}'
-
-        return to_append
-
 
 class ScreenSizeOnlyOne(Rule):
     """
