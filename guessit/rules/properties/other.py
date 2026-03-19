@@ -257,7 +257,7 @@ class ValidateStreamingServiceNeighbor(Rule):
                                                         and ('streaming_service.prefix' in m.tags
                                                              or 'streaming_service.suffix' in m.tags))):
             match = match.initiator
-            if not seps_after(match):
+            if not seps_before(match):
                 if 'streaming_service.prefix' in match.tags:
                     next_match = matches.next(match, lambda m: m.name == 'streaming_service', 0)
                     if next_match and not matches.holes(match.end, next_match.start,
@@ -267,7 +267,7 @@ class ValidateStreamingServiceNeighbor(Rule):
                     to_remove.extend(match.children)
                 to_remove.append(match)
 
-            elif not seps_before(match):
+            elif not seps_after(match):
                 if 'streaming_service.suffix' in match.tags:
                     previous_match = matches.previous(match, lambda m: m.name == 'streaming_service', 0)
                     if previous_match and not matches.holes(previous_match.end, match.start,
