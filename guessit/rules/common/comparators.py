@@ -43,19 +43,28 @@ def marker_comparator(matches, markers, predicate):
     :return:
     :rtype:
     """
-
-    def comparator(marker1, marker2):
-        """
-        The actual comparator function.
-        """
-        matches_count = marker_weight(matches, marker2, predicate) - marker_weight(matches, marker1, predicate)
-        if matches_count:
-            return matches_count
-
-        # give preference to rightmost path
-        return markers.index(marker2) - markers.index(marker1)
-
-    return comparator
+    def compare(a, b):
+        # First criterion: matches count (weight) - higher comes first
+        weight_a = marker_weight(matches, a, predicate)
+        weight_b = marker_weight(matches, b, predicate)
+        
+        if weight_a != weight_b:
+            # Higher weight should come first (return negative)
+            return weight_b - weight_a
+        
+        # Second criterion: length - longer comes first
+        len_a = a.span[1] - a.span[0]
+        len_b = b.span[1] - b.span[0]
+        
+        if len_a != len_b:
+            # Longer length should come first (return negative)
+            return len_b - len_a
+        
+        # Third criterion: position - leftmost comes first
+        # Earlier position should come first (return negative)
+        return a.span[0] - b.span[0]
+    
+    return compare
 
 
 def marker_sorted(markers, matches, predicate=marker_comparator_predicate):
