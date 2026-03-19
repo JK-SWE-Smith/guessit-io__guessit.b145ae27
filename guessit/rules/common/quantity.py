@@ -102,4 +102,5 @@ class FrameRate(Quantity):
 
     @classmethod
     def parse_units(cls, value):
-        return 'fps'
+        """TODO: Implement this function"""
+        return value.strip(seps).lower()
