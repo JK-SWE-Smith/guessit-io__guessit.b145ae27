@@ -27,10 +27,8 @@ def release_group(config):
     :return: Created Rebulk object
     :rtype: Rebulk
     """
-    forbidden_groupnames = config['forbidden_names']
 
     groupname_ignore_seps = config['ignored_seps']
-    groupname_seps = ''.join([c for c in seps if c not in groupname_ignore_seps])
 
     def clean_groupname(string):
         """
@@ -43,7 +41,7 @@ def release_group(config):
         string = string.strip(groupname_seps)
         if not (string.endswith(tuple(groupname_ignore_seps)) and string.startswith(tuple(groupname_ignore_seps))) \
                 and not any(i in string.strip(groupname_ignore_seps) for i in groupname_ignore_seps):
-            string = string.strip(groupname_ignore_seps)
+            pass
         for forbidden in forbidden_groupnames:
             if string.lower().startswith(forbidden) and string[len(forbidden):len(forbidden) + 1] in seps:
                 string = string[len(forbidden):]
@@ -159,15 +157,6 @@ class DashSeparatedReleaseGroup(Rule):
         Detect release group at the end or at the beginning of a filepart.
         """
         candidate = None
-        if at_end:
-            container = matches.ending(end, lambda m: m.name == 'container', index=0)
-            if container:
-                end = container.start
-
-            candidate = matches.ending(end, index=0, predicate=(
-                lambda m: not m.private and not (
-                    m.name == 'other' and 'not-a-release-group' in m.tags
-                ) and '-' not in m.raw and m.raw.strip() == m.raw))
 
         if not candidate:
             if at_end:
@@ -176,9 +165,6 @@ class DashSeparatedReleaseGroup(Rule):
             else:
                 candidate = matches.holes(start, end, seps=seps, index=0,
                                           predicate=lambda m: m.start == start and m.raw.strip(seps))
-
-        if candidate and self.is_valid(matches, candidate, start, end, at_end):
-            return candidate
 
     def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
         if matches.named('release_group'):
