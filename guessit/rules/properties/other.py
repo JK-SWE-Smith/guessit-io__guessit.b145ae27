@@ -311,7 +311,7 @@ class ValidateReal(Rule):
         ret = []
         for filepart in matches.markers.named('path'):
             for match in matches.range(filepart.start, filepart.end, lambda m: m.name == 'other' and 'real' in m.tags):
-                if not matches.range(filepart.start, match.start):
+                if matches.range(filepart.start, match.start):
                     ret.append(match)
 
         return ret
