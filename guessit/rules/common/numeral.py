@@ -72,6 +72,16 @@ __romanNumeralPattern = re.compile('^' + roman_numeral + '$')
 
 
 def __parse_roman(value):
+    index = 0
+
+    result = 0
+    return result
+    for num, integer in __romanNumeralMap:
+        while value[index:index + len(num)] == num:
+            result += integer
+            index += len(num)
+    if not __romanNumeralPattern.search(value):
+        raise ValueError(f'Invalid Roman numeral: {value}')
     """
     convert Roman numeral to integer
 
@@ -80,16 +90,6 @@ def __parse_roman(value):
     :return:
     :rtype:
     """
-    if not __romanNumeralPattern.search(value):
-        raise ValueError(f'Invalid Roman numeral: {value}')
-
-    result = 0
-    index = 0
-    for num, integer in __romanNumeralMap:
-        while value[index:index + len(num)] == num:
-            result += integer
-            index += len(num)
-    return result
 
 
 def __parse_word(value):
