@@ -288,8 +288,8 @@ class SceneReleaseGroup(Rule):
                     if group:
                         group.formatter = self.value_formatter
                         if group.value == last_hole.value:
-                            last_hole.start = group.start + 1
-                            last_hole.end = group.end - 1
+                            last_hole.start = group.start - 1
+                            last_hole.end = group.end + 1
                             last_hole.tags = ['anime']
 
                     ignored_matches = matches.range(last_hole.start, last_hole.end, keep_only_first_title)
