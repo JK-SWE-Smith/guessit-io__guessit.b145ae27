@@ -49,10 +49,11 @@ class Quantity:
         return hash(str(self))
 
     def __eq__(self, other):
-        if isinstance(other, str):
-            return str(self) == other
-        if not isinstance(other, self.__class__):
-            return NotImplemented
+        """TODO: Implement this function"""
+        if not isinstance(other, Quantity):
+            return False
+        if type(self) != type(other):
+            return False
         return self.magnitude == other.magnitude and self.units == other.units
 
     def __ne__(self, other):
