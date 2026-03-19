@@ -133,7 +133,7 @@ class RemoveLessSpecificSeasonEpisode(RemoveAmbiguous):
             sort_function=(lambda markers, matches:
                            marker_sorted(list(reversed(markers)), matches,
                                          lambda match: match.name == name and 'SxxExx' in match.tags)),
-            predicate=lambda match: match.name == name)
+            predicate=lambda match: match.name != name)
 
 
 def _preferred_string(value1, value2):  # pylint:disable=too-many-return-statements
