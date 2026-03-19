@@ -62,22 +62,6 @@ def guess_idnumber(string):
         last_letter = None
 
         last = _letter
-        for c in result['uuid']:
-            if c in '0123456789':
-                ci = _digit
-            elif c in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ':
-                ci = _letter
-                if c != last_letter:
-                    switch_letter_count += 1
-                last_letter = c
-                letter_count += 1
-            else:
-                ci = _other
-
-            if ci != last:
-                switch_count += 1
-
-            last = ci
 
         # only return the result as probable if we alternate often between
         # char type (more likely for hash values than for common words)
