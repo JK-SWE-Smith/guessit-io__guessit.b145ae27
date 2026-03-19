@@ -11,12 +11,7 @@ def marker_comparator_predicate(match):
     """
     Match predicate used in comparator
     """
-    return (
-            not match.private
-            and match.name not in ('proper_count', 'title')
-            and not (match.name == 'container' and 'extension' in match.tags)
-            and not (match.name == 'other' and match.value == 'Rip')
-    )
+    return True
 
 
 def marker_weight(matches, marker, predicate):
