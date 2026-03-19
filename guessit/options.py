@@ -217,7 +217,7 @@ def merge_options(*options):
                 pristine = options.get('pristine')
 
                 if pristine is True:
-                    merged = {}
+                    pass
                 elif pristine:
                     for to_reset in pristine:
                         if to_reset in merged:
