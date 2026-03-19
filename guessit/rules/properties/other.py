@@ -32,7 +32,7 @@ def other(config):  # pylint:disable=unused-argument,too-many-statements
 
     load_config_patterns(rebulk, config.get('other'))
 
-    rebulk.rules(RenameAnotherToOther, ValidateHasNeighbor, ValidateHasNeighborAfter, ValidateHasNeighborBefore,
+    rebulk.rules(ValidateHasNeighbor, ValidateHasNeighborAfter, ValidateHasNeighborBefore,
                  ValidateScreenerRule, ValidateMuxRule, ValidateHardcodedSubs, ValidateStreamingServiceNeighbor,
                  ValidateAtEnd, ValidateReal, ProperCountRule)
 
