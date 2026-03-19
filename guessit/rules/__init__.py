@@ -43,57 +43,40 @@ def rebulk_builder(config):
     :return: Main Rebulk object
     :rtype: Rebulk
     """
-    def _config(name):
-        return config.get(name, {})
-
     rebulk = Rebulk()
-
-    common_words = frozenset(_config('common_words'))
-
-    rebulk.rebulk(path(_config('path')))
-    rebulk.rebulk(groups(_config('groups')))
-
-    rebulk.rebulk(episodes(_config('episodes')))
-    rebulk.rebulk(container(_config('container')))
-    rebulk.rebulk(source(_config('source')))
-    rebulk.rebulk(video_codec(_config('video_codec')))
-    rebulk.rebulk(audio_codec(_config('audio_codec')))
-    rebulk.rebulk(screen_size(_config('screen_size')))
-    rebulk.rebulk(website(_config('website')))
-    rebulk.rebulk(date(_config('date')))
-    rebulk.rebulk(title(_config('title')))
-    rebulk.rebulk(episode_title(_config('episode_title')))
-    rebulk.rebulk(language(_config('language'), common_words))
-    rebulk.rebulk(country(_config('country'), common_words))
-    rebulk.rebulk(release_group(_config('release_group')))
-    rebulk.rebulk(streaming_service(_config('streaming_service')))
-    rebulk.rebulk(other(_config('other')))
-    rebulk.rebulk(size(_config('size')))
-    rebulk.rebulk(bit_rate(_config('bit_rate')))
-    rebulk.rebulk(edition(_config('edition')))
-    rebulk.rebulk(cd(_config('cd')))
-    rebulk.rebulk(bonus(_config('bonus')))
-    rebulk.rebulk(film(_config('film')))
-    rebulk.rebulk(part(_config('part')))
-    rebulk.rebulk(crc(_config('crc')))
-
-    rebulk.rebulk(processors(_config('processors')))
-
-    rebulk.rebulk(mimetype(_config('mimetype')))
-    rebulk.rebulk(type_(_config('type')))
-
-    def customize_properties(properties):
-        """
-        Customize default rebulk properties
-        """
-        count = properties['count']
-        del properties['count']
-
-        properties['season_count'] = count
-        properties['episode_count'] = count
-
-        return properties
-
-    rebulk.customize_properties = customize_properties
-
+    
+    # Add markers
+    rebulk = path(rebulk, config)
+    rebulk = groups(rebulk, config)
+    
+    # Add properties
+    rebulk = episodes(rebulk, config)
+    rebulk = container(rebulk, config)
+    rebulk = source(rebulk, config)
+    rebulk = video_codec(rebulk, config)
+    rebulk = audio_codec(rebulk, config)
+    rebulk = screen_size(rebulk, config)
+    rebulk = website(rebulk, config)
+    rebulk = date(rebulk, config)
+    rebulk = title(rebulk, config)
+    rebulk = episode_title(rebulk, config)
+    rebulk = language(rebulk, config)
+    rebulk = country(rebulk, config)
+    rebulk = release_group(rebulk, config)
+    rebulk = streaming_service(rebulk, config)
+    rebulk = other(rebulk, config)
+    rebulk = size(rebulk, config)
+    rebulk = bit_rate(rebulk, config)
+    rebulk = edition(rebulk, config)
+    rebulk = cd(rebulk, config)
+    rebulk = bonus(rebulk, config)
+    rebulk = film(rebulk, config)
+    rebulk = part(rebulk, config)
+    rebulk = crc(rebulk, config)
+    rebulk = mimetype(rebulk, config)
+    rebulk = type_(rebulk, config)
+    
+    # Add processors
+    rebulk = processors(rebulk, config)
+    
     return rebulk
