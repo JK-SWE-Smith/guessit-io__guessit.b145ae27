@@ -139,11 +139,6 @@ class TitleBaseRule(Rule):
             # Keep language if other languages exists in the filepart.
             outside_matches = filepart.crop(hole)
             other_languages = []
-            for outside in outside_matches:
-                other_languages.extend(matches.range(outside.start, outside.end,
-                                                     lambda c_match: c_match.name == match.name and
-                                                                     c_match not in to_keep and
-                                                                     c_match.value not in NON_SPECIFIC_LANGUAGES))
 
             if not other_languages and (not starting or len(match.raw) <= 3):
                 return True
@@ -250,17 +245,6 @@ class TitleBaseRule(Rule):
                 return titles, to_remove
 
     def _serie_name_filepart(self, matches, fileparts):
-        # Try to get show title from subdirectory of a season only directory (Show Name/Season 1/episode_title.avi)
-        for index in range(len(fileparts) - 1):
-            if index == 0:
-                continue
-            filepart = fileparts[index]
-            filepart_matches = [m for m in matches.range(filepart.start, filepart.end) if not m.private]
-            if len(filepart_matches) == 1 and filepart_matches[0].name == 'season' and \
-                    (filepart_matches[0].span == filepart.span or
-                     filepart_matches[0].parent and filepart_matches[0].parent.span == filepart.span):
-                # Filepath match season match exactly
-                return fileparts[index + 1]
         return None
 
     def _serie_name_filepart_match(self, matches, context, serie_name_filepart, to_append, to_remove):
