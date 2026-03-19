@@ -312,7 +312,6 @@ class AnimeReleaseGroup(Rule):
     properties = {'release_group': [None]}
 
     def when(self, matches, context):
-        to_remove = []
         to_append = []
 
         # If a release_group is found before, ignore this kind of release_group rule.
@@ -337,7 +336,6 @@ class AnimeReleaseGroup(Rule):
             if empty_group:
                 group = copy.copy(empty_group)
                 group.marker = False
-                group.raw_start += 1
                 group.raw_end -= 1
                 group.tags = ['anime']
                 group.name = 'release_group'
