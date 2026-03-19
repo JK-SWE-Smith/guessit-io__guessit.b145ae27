@@ -250,35 +250,19 @@ class ValidateStreamingServiceNeighbor(Rule):
     priority = 32
     consequence = RemoveMatch
 
-    def when(self, matches, context):
-        to_remove = []
-        for match in matches.named('other',
-                                   predicate=lambda m: (m.initiator.name != 'source'
-                                                        and ('streaming_service.prefix' in m.tags
-                                                             or 'streaming_service.suffix' in m.tags))):
-            match = match.initiator
-            if not seps_after(match):
-                if 'streaming_service.prefix' in match.tags:
-                    next_match = matches.next(match, lambda m: m.name == 'streaming_service', 0)
-                    if next_match and not matches.holes(match.end, next_match.start,
-                                                        predicate=lambda m: m.value.strip(seps)):
-                        continue
-                if match.children:
-                    to_remove.extend(match.children)
-                to_remove.append(match)
+    class ValidateStreamingServiceNeighbor(Rule):
+        """Validate streaming service's neighbors."""
 
-            elif not seps_before(match):
-                if 'streaming_service.suffix' in match.tags:
-                    previous_match = matches.previous(match, lambda m: m.name == 'streaming_service', 0)
-                    if previous_match and not matches.holes(previous_match.end, match.start,
-                                                            predicate=lambda m: m.value.strip(seps)):
-                        continue
+        priority = 32
+        consequence = RemoveMatch
 
-                if match.children:
-                    to_remove.extend(match.children)
-                to_remove.append(match)
-
-        return to_remove
+        def when(self, matches, context):
+            ret = []
+            for streaming in matches.named('other', lambda match: 'other.validate.streaming_service' in match.tags):
+                source_match = matches.previous(streaming, lambda match: match.initiator.name == 'source', 0)
+                if not source_match:
+                    ret.append(streaming)
+            return ret
 
 
 class ValidateAtEnd(Rule):
