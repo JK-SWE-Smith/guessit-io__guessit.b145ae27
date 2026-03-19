@@ -476,7 +476,7 @@ class RemoveLanguage(Rule):
     consequence = RemoveMatch
 
     def enabled(self, context):
-        return is_disabled(context, 'language')
+        return not is_disabled(context, 'language')
 
     def when(self, matches, context):
         return matches.named('language')
