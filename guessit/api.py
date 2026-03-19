@@ -159,11 +159,11 @@ class GuessItApi:
                 not self._has_same_properties(self.load_config_options,
                                               options,
                                               ['config', 'no_user_config', 'no_default_config']):
+            config = self.config
+        else:
             config = load_config(options)
             config = self._fix_encoding(config)
             self.load_config_options = options
-        else:
-            config = self.config
 
         advanced_config = merge_options(config.get('advanced_config'), options.get('advanced_config'))
 
