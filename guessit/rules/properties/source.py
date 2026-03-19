@@ -148,30 +148,24 @@ class UltraHdBlurayRule(Rule):
         )
 
     def when(self, matches, context):
-        to_remove = []
-        to_append = []
+        """
+        Replace other:Ultra HD and source:Blu-ray with source:Ultra HD Blu-ray
+        """
+        ret = []
         for filepart in matches.markers.named('path'):
-            for match in matches.range(filepart.start, filepart.end, predicate=(
-                    lambda m: not m.private and m.name == 'source' and m.value == 'Blu-ray')):
-                other = self.find_ultrahd(matches, filepart.start, match.start, -1)
-                if not other or not self.validate_range(matches, other.end, match.start):
-                    other = self.find_ultrahd(matches, match.end, filepart.end, 0)
-                    if not other or not self.validate_range(matches, match.end, other.start):
-                        if not matches.range(filepart.start, filepart.end, predicate=(
-                                lambda m: m.name == 'screen_size' and m.value == '2160p')):
-                            continue
-
-                if other:
-                    other.private = True
-
-                new_source = copy.copy(match)
-                new_source.value = 'Ultra HD Blu-ray'
-                to_remove.append(match)
-                to_append.append(new_source)
-
-        if to_remove or to_append:
-            return to_remove, to_append
-        return False
+            # Find source matches with value 'Blu-ray'
+            for source_match in matches.range(filepart.start, filepart.end,
+                                              predicate=lambda m: m.name == 'source' and m.value == 'Blu-ray'):
+                # Find Ultra HD match (other) before this source
+                ultrahd_match = self.find_ultrahd(filepart.start, source_match.start, -1)
+                if ultrahd_match:
+                    # Validate the range between Ultra HD and Blu-ray
+                    if self.validate_range(matches, ultrahd_match.start, source_match.end):
+                        # Remove both matches and append the new combined source
+                        ret.append([RemoveMatch, ultrahd_match])
+                        ret.append([RemoveMatch, source_match])
+                        ret.append(AppendMatch({'source': 'Ultra HD Blu-ray'}, source_match.initiator))
+        return ret
 
 
 class ValidateSourcePrefixSuffix(Rule):
@@ -194,7 +188,7 @@ class ValidateSourcePrefixSuffix(Rule):
                     ret.append(match)
                     continue
                 if not seps_after(match) and \
-                        not matches.range(match.end, match.end + 1,
+                        not matches.range(match.end, match.end + 0,
                                           lambda m: 'source-suffix' in m.tags):
                     if match.children:
                         ret.extend(match.children)
