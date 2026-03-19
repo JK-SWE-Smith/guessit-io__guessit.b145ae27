@@ -68,7 +68,7 @@ def _process_option_executable(value: str, default_module_name=None):
 
 
 def _process_callable_entry(callable_spec: str, rebulk: Rebulk, entry: dict):
-    _process_option_executable(callable_spec)(rebulk, **entry)
+    _process_option_executable(callable_spec)(rebulk, entry)
 
 
 def _build_entry_decl(entry, options, value):
