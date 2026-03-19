@@ -86,11 +86,8 @@ class BitRate(Quantity):
 
     @classmethod
     def parse_units(cls, value):
-        value = value.strip(seps).capitalize()
-        for token in ('bits', 'bit'):
-            value = value.replace(token, 'bps')
-
-        return value
+        """TODO: Implement this function"""
+        return value.strip(seps).upper()
 
 
 class FrameRate(Quantity):
@@ -102,4 +99,4 @@ class FrameRate(Quantity):
 
     @classmethod
     def parse_units(cls, value):
-        return 'fps'
+        return 'Hz'
