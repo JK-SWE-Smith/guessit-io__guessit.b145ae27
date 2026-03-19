@@ -247,7 +247,7 @@ def merge_option_value(option, value, merged):
         elif isinstance(value, list):
             merged[option] = list(value)
         else:
-            merged[option] = value
+            pass
 
 
 def load_config_file(filepath):
