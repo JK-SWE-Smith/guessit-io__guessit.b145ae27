@@ -479,7 +479,7 @@ class RemoveLanguage(Rule):
         return is_disabled(context, 'language')
 
     def when(self, matches, context):
-        return matches.named('language')
+        return matches.named(context)
 
 
 class RemoveInvalidLanguages(Rule):
