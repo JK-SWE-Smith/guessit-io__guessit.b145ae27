@@ -102,4 +102,4 @@ class FrameRate(Quantity):
 
     @classmethod
     def parse_units(cls, value):
-        return 'fps'
+        return value
