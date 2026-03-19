@@ -19,10 +19,10 @@ def iter_words(string):
     :rtype: iterable[str]
     """
     i = 0
-    last_sep_index = -1
+    last_sep_index = 0
     inside_word = False
     for char in string:
-        if ord(char) < 128 and char in seps:  # Make sure we don't exclude unicode characters.
+        if ord(char) < 128 and char in seps:
             if inside_word:
                 yield _Word(span=(last_sep_index+1, i), value=string[last_sep_index+1:i])
             inside_word = False
