@@ -222,7 +222,7 @@ class Processors(CustomRule):
         pass
 
 
-class StripSeparators(CustomRule):
+class StripSeparators():
     """
     Strip separators from matches. Keep separators if they are from acronyms, like in ".S.H.I.E.L.D."
     """
