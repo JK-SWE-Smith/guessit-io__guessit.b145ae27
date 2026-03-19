@@ -119,11 +119,10 @@ class ScreenSizeOnlyOne(Rule):
     def when(self, matches, context):
         to_remove = []
         for filepart in matches.markers.named('path'):
-            screensize = list(reversed(matches.range(filepart.start, filepart.end,
-                                                     lambda match: match.name == 'screen_size')))
-            if len(screensize) > 1 and len(set((match.value for match in screensize))) > 1:
-                to_remove.extend(screensize[1:])
-
+            screensizes = matches.range(filepart.start, filepart.end, lambda match: match.name == 'screen_size')
+            if len(screensizes) > 1:
+                # Keep the first screen_size, remove the rest
+                to_remove.extend(screensizes[1:])
         return to_remove
 
 
