@@ -254,13 +254,13 @@ class GuessItApi:
         :return:
         :rtype: list of str
         """
-        suggested = []
         for title in titles:
             guess = self.guessit(title, options)
             if len(guess) != 2 or 'title' not in guess:
                 suggested.append(title)
 
         return suggested
+        suggested = []
 
 
 default_api = GuessItApi()
