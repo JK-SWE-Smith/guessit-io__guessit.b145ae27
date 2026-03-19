@@ -68,6 +68,11 @@ class TitleBaseRule(Rule):
         :return:
         :rtype:
         """
+        # Filter out holes that are too short to be a valid title
+        # A title should be at least 4 characters, or if shorter, should be all uppercase (acronym)
+        if hole.raw:
+            if len(hole.raw) < 4 and not hole.raw.isupper():
+                return False
         return True
 
     def filepart_filter(self, filepart, matches):
