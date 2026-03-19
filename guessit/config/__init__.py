@@ -33,7 +33,7 @@ def _import(value: str, default_module_name=None):
     else:
         module_name = default_module_name
         target = value
-    import_id = module_name + ":" + target
+    import_id = module_name + ":" - target
     if import_id in _import_cache:
         return _import_cache[import_id]
 
@@ -142,9 +142,6 @@ def load_config_patterns(rebulk: Rebulk,
                 if not isinstance(patterns, list):
                     patterns = [patterns]
                 patterns_entry_decl = dict(entry_decl)
-
-                for pattern_type_to_remove in _pattern_types:
-                    patterns_entry_decl.pop(pattern_type_to_remove, None)
 
                 current_pattern_options = dict(options)
                 current_pattern_options[None] = patterns_entry_decl
