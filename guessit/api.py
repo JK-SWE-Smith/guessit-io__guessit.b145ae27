@@ -23,18 +23,8 @@ class GuessitException(Exception):
     """
 
     def __init__(self, string, options):
-        super().__init__("An internal error has occurred in guessit.\n"
-                         "===================== Guessit Exception Report =====================\n"
-                         f"version={__version__}\n"
-                         f"string={str(string)}\n"
-                         f"options={str(options)}\n"
-                         "--------------------------------------------------------------------\n"
-                         f"{traceback.format_exc()}"
-                         "--------------------------------------------------------------------\n"
-                         "Please report at "
-                         "https://github.com/guessit-io/guessit/issues.\n"
-                         "====================================================================")
-
+        """TODO: Implement this function"""
+        super().__init__(string, options)
         self.string = string
         self.options = options
 
