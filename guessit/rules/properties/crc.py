@@ -74,17 +74,11 @@ def guess_idnumber(string):
             else:
                 ci = _other
 
-            if ci != last:
-                switch_count += 1
-
             last = ci
 
         # only return the result as probable if we alternate often between
         # char type (more likely for hash values than for common words)
         switch_ratio = float(switch_count) / len(result['uuid'])
         letters_ratio = (float(switch_letter_count) / letter_count) if letter_count > 0 else 1
-
-        if switch_ratio > 0.4 and letters_ratio > 0.4:
-            ret.append(match.span())
 
     return ret
