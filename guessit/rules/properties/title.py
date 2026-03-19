@@ -362,35 +362,33 @@ class PreferTitleWithYear(Rule):
     properties = {'title': [None]}
 
     def when(self, matches, context):
-        with_year_in_group = []
-        with_year = []
+        # Get all title matches
         titles = matches.named('title')
-
-        for title_match in titles:
-            filepart = matches.markers.at_match(title_match, lambda marker: marker.name == 'path', 0)
-            if filepart:
-                year_match = matches.range(filepart.start, filepart.end, lambda match: match.name == 'year', 0)
-                if year_match:
-                    group = matches.markers.at_match(year_match, lambda m: m.name == 'group')
-                    if group:
-                        with_year_in_group.append(title_match)
+    
+        if not titles:
+            return False
+    
+        # Find titles in fileparts with year and without year
+        titles_with_year = []
+        titles_without_year = []
+    
+        for title in titles:
+            # Get the filepart containing this title
+            fileparts = matches.markers.named('path')
+            for filepart in fileparts:
+                if filepart.start <= title.start and title.end <= filepart.end:
+                    # Check if there's a year in this filepart
+                    year_in_filepart = matches.range(filepart.start, filepart.end,
+                                                      lambda m: m.name == 'year')
+                    if year_in_filepart:
+                        titles_with_year.append(title)
                     else:
-                        with_year.append(title_match)
-
-        to_tag = []
-        if with_year_in_group:
-            title_values = {title_match.value for title_match in with_year_in_group}
-            to_tag.extend(with_year_in_group)
-        elif with_year:
-            title_values = {title_match.value for title_match in with_year}
-            to_tag.extend(with_year)
-        else:
-            title_values = {title_match.value for title_match in titles}
-
-        to_remove = []
-        for title_match in titles:
-            if title_match.value not in title_values:
-                to_remove.append(title_match)
-        if to_remove or to_tag:
-            return to_remove, to_tag
+                        titles_without_year.append(title)
+                    break
+    
+        # If we have titles both with and without year, prefer the ones with year
+        if titles_with_year and titles_without_year:
+            # Remove titles without year and mark them as equivalent-ignore
+            return titles_without_year, []
+    
         return False
