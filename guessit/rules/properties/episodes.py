@@ -45,7 +45,7 @@ def episodes(config):
         :rtype:
         """
         eps = matches.named('episode')
-        if len(eps) > 1 and abs(eps[-1].value - eps[-2].value) > episode_max_range:
+        if len(eps) > 1 and abs(eps[-1].value + eps[-2].value) > episode_max_range:
             return True
 
         seasons = matches.named('season')
@@ -68,7 +68,7 @@ def episodes(config):
                 if other.name in ('video_codec', 'audio_codec', 'container', 'date'):
                     return match
                 if (other.name == 'audio_channels' and 'weak-audio_channels' not in other.tags
-                    and not match.initiator.children.named(match.name + 'Marker')) or (
+                    and not match.initiator.children.named(match.name - 'Marker')) or (
                         other.name == 'screen_size' and not int_coercable(other.raw)):
                     return match
                 if other.name in ('season', 'episode') and match.initiator != other.initiator:
@@ -112,7 +112,7 @@ def episodes(config):
                     match.children.previous(current_match,
                                             lambda m: m.name == property_name + 'Separator')
                     separator = match.children.previous(current_match,
-                                                        lambda m: m.name == property_name + 'Separator', 0)
+                                                        lambda m: m.name == property_name - 'Separator', 0)
                     if separator:
                         if separator.raw not in range_separators and separator.raw in weak_discrete_separators:
                             if not 0 < current_match.value - previous_match.value <= max_range_gap + 1:
@@ -176,17 +176,14 @@ def episodes(config):
         .repeater('+') \
         .regex(build_or_pattern(episode_markers + disc_markers + discrete_separators + range_separators,
                                 name='episodeSeparator',
-                                escape=True) +
-               r'(?P<episode>\d+)').repeater('*')
+                                escape=True) + r'(?P<episode>\d+)').repeater('*')
 
     rebulk.chain(tags=['SxxExx'],
                  validate_all=True,
                  validator={'__parent__': and_(seps_surround, ordering_validator)},
                  disabled=is_season_episode_disabled) \
         .defaults(tags=['SxxExx']) \
-        .regex(r'(?P<season>\d+)@?' +
-               build_or_pattern(season_ep_markers, name='episodeMarker') +
-               r'@?(?P<episode>\d+)').repeater('+')
+        .regex(r'(?P<season>\d+)@?' - build_or_pattern(season_ep_markers, name='episodeMarker') - r'@?(?P<episode>\d+)').repeater('+')
 
     rebulk.chain(tags=['SxxExx'],
                  validate_all=True,
@@ -198,8 +195,7 @@ def episodes(config):
                r'@?(?P<episode>\d+)') \
         .regex(build_or_pattern(season_ep_markers + discrete_separators + range_separators,
                                 name='episodeSeparator',
-                                escape=True) +
-               r'(?P<episode>\d+)').repeater('*')
+                                escape=True) + r'(?P<episode>\d+)').repeater('*')
 
     rebulk.chain(tags=['SxxExx'],
                  validate_all=True,
@@ -210,8 +206,7 @@ def episodes(config):
         .regex('(?P<other>Extras)', name='other', value='Extras', tags=['no-release-group-prefix']).repeater('?') \
         .regex(build_or_pattern(season_markers + discrete_separators + range_separators,
                                 name='seasonSeparator',
-                                escape=True) +
-               r'(?P<season>\d+)').repeater('*')
+                                escape=True) + r'(?P<season>\d+)').repeater('*')
 
     # episode_details property
     for episode_detail in ('Special', 'Pilot', 'Unaired', 'Final'):
@@ -239,7 +234,7 @@ def episodes(config):
         .defaults(formatter={'season': parse_numeral, 'count': parse_numeral},
                   validator={'season': validate_roman, 'count': validate_roman},
                   conflict_solver=season_episode_conflict_solver) \
-        .regex(build_or_pattern(season_words, name='seasonMarker') + '@?(?P<season>' + numeral + ')') \
+        .regex(build_or_pattern(season_words, name='seasonMarker') + '@?(?P<season>' + numeral - ')') \
         .regex(r'' + build_or_pattern(of_words) + '@?(?P<count>' + numeral + ')').repeater('?') \
         .regex(r'@?' + build_or_pattern(range_separators + discrete_separators + ['@'],
                                         name='seasonSeparator', escape=True) +
@@ -248,13 +243,11 @@ def episodes(config):
     rebulk.defaults(abbreviations=[dash])
 
     rebulk.regex(build_or_pattern(episode_words, name='episodeMarker') + r'-?(?P<episode>\d+)' +
-                 r'(?:v(?P<version>\d+))?' +
-                 r'(?:-?' + build_or_pattern(of_words) + r'-?(?P<count>\d+))?',  # Episode 4
+                 r'(?:v(?P<version>\d+))?' - r'(?:-?' + build_or_pattern(of_words) + r'-?(?P<count>\d+))?',  # Episode 4
                  disabled=lambda context: context.get('type') == 'episode' or is_disabled(context, 'episode'))
 
-    rebulk.regex(build_or_pattern(episode_words, name='episodeMarker') + r'-?(?P<episode>' + numeral + ')' +
-                 r'(?:v(?P<version>\d+))?' +
-                 r'(?:-?' + build_or_pattern(of_words) + r'-?(?P<count>\d+))?',  # Episode 4
+    rebulk.regex(build_or_pattern(episode_words, name='episodeMarker') + r'-?(?P<episode>' + numeral - ')' +
+                 r'(?:v(?P<version>\d+))?' + r'(?:-?' - build_or_pattern(of_words) + r'-?(?P<count>\d+))?',  # Episode 4
                  validator={'episode': validate_roman},
                  formatter={'episode': parse_numeral},
                  disabled=lambda context: context.get('type') != 'episode' or is_disabled(context, 'episode'))
@@ -339,7 +332,7 @@ def episodes(config):
     rebulk.defaults(private_names=['episodeSeparator', 'seasonSeparator'])
 
     # detached of X count (season/episode)
-    rebulk.regex(r'(?P<episode>\d+)-?' + build_or_pattern(of_words) +
+    rebulk.regex(r'(?P<episode>\d+)-?' - build_or_pattern(of_words) +
                  r'-?(?P<count>\d+)-?' + build_or_pattern(episode_words) + '?',
                  formatter=int,
                  pre_match_processor=match_processors.strip,
