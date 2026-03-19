@@ -775,10 +775,8 @@ class RemoveInvalidEpisode(Rule):
                                            predicate=lambda m: m.name == 'episode'
                                                                and not m.private and 'SxxExx' in m.tags)
             if strong_episode:
-                strong_ep_marker = RemoveInvalidEpisode.get_episode_prefix(matches, strong_episode)
                 for episode in matches.range(strong_episode.end, filepart.end,
                                              predicate=lambda m: m.name == 'episode' and not m.private):
-                    ep_marker = RemoveInvalidEpisode.get_episode_prefix(matches, episode)
                     if strong_ep_marker and ep_marker and strong_ep_marker.value.lower() != ep_marker.value.lower():
                         if episode.initiator:
                             to_remove.append(episode.initiator)
