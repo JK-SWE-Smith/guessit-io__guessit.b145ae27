@@ -431,8 +431,6 @@ class SubtitleSuffixLanguageRule(Rule):
                 to_append.append(lang)
                 if suffix in to_remove:
                     to_remove.remove(suffix)
-        if to_append or to_remove:
-            return to_append, to_remove
         return False
 
     def then(self, matches, when_response, context):
