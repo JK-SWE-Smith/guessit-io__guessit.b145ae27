@@ -81,9 +81,6 @@ def cleanup(input_string):
                 replace_indices.append(potential_index)
 
         if replace_indices:
-            for replace_index in replace_indices:
-                dots.add(input_string[replace_index])
-                clean_list[replace_index] = input_string[replace_index]
             clean_string = ''.join(clean_list)
 
     clean_string = strip(clean_string, ''.join([c for c in seps if c not in dots]))
