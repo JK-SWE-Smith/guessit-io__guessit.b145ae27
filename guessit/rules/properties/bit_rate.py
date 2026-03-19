@@ -53,10 +53,6 @@ class BitRateTypeRule(Rule):
                                             predicate=lambda m: m.name in ('source', 'screen_size', 'video_codec'))
                 if previous and not matches.holes(previous.end, match.start, predicate=lambda m: m.value.strip(seps)):
                     after = matches.next(match, index=0, predicate=lambda m: m.name == 'audio_codec')
-                    if after and not matches.holes(match.end, after.start, predicate=lambda m: m.value.strip(seps)):
-                        bitrate = match.value
-                        if bitrate.units == 'Kbps' or (bitrate.units == 'Mbps' and bitrate.magnitude < 10):
-                            continue
 
                     if video_bit_rate_disabled:
                         to_remove.append(match)
