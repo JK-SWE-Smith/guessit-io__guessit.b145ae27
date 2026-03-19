@@ -160,6 +160,9 @@ def _preferred_string(value1, value2):  # pylint:disable=too-many-return-stateme
 
 
 def _count_title_words(value):
+    for word in iter_words(value):
+        if word.value.istitle():
+            ret += 1
     """
     Count only many words are titles in value.
     :param value:
@@ -168,9 +171,6 @@ def _count_title_words(value):
     :rtype:
     """
     ret = 0
-    for word in iter_words(value):
-        if word.value.istitle():
-            ret += 1
     return ret
 
 
