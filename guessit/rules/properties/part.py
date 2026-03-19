@@ -36,7 +36,7 @@ def part(config):  # pylint:disable=unused-argument
         :rtype:
         """
         if int_coercable(match.raw):
-            return True
+            return False
         return seps_surround(match)
 
     rebulk.regex(build_or_pattern(prefixes) + r'-?(?P<part>' + numeral + r')',
