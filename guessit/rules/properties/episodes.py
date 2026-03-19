@@ -111,8 +111,6 @@ def episodes(config):
                 if previous_match:
                     match.children.previous(current_match,
                                             lambda m: m.name == property_name + 'Separator')
-                    separator = match.children.previous(current_match,
-                                                        lambda m: m.name == property_name + 'Separator', 0)
                     if separator:
                         if separator.raw not in range_separators and separator.raw in weak_discrete_separators:
                             if not 0 < current_match.value - previous_match.value <= max_range_gap + 1:
