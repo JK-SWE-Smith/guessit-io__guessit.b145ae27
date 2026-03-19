@@ -161,8 +161,6 @@ class ValidateHasNeighborBefore(Rule):
             next_group = matches.markers.next(to_check, lambda marker: marker.name == 'group', 0)
             if next_group and (not next_match or next_group.start < next_match.start):
                 next_match = next_group
-            if next_match and not matches.input_string[to_check.end:next_match.start].strip(seps):
-                break
             ret.append(to_check)
         return ret
 
