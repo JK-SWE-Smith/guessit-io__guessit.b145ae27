@@ -794,8 +794,18 @@ class RemoveInvalidEpisode(Rule):
         """
         Return episode prefix: episodeMarker or episodeSeparator
         """
-        return matches.previous(episode, index=0,
-                                predicate=lambda m: m.name in ('episodeMarker', 'episodeSeparator'))
+        # First, check if the episode has an initiator with children that are markers/separators
+        if episode.initiator:
+            for child in episode.initiator.children:
+                if child.name in ('episodeMarker', 'episodeSeparator'):
+                    return child
+    
+        # Also check previous matches for episodeMarker or episodeSeparator
+        prev = matches.previous(episode, lambda m: m.name in ('episodeMarker', 'episodeSeparator'), 0)
+        if prev:
+            return prev
+    
+        return None
 
 
 class RemoveWeakDuplicate(Rule):
