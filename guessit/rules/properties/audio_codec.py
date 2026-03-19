@@ -115,22 +115,6 @@ class AudioProfileRule(Rule):
                                      lambda match: 'audio_profile.rule' in match.tags and
                                                    self.codec in match.tags)
         ret = []
-        for profile in profile_list:
-            codec = matches.at_span(profile.span,
-                                    lambda match: match.name == 'audio_codec' and
-                                                  match.value == self.codec, 0)
-            if not codec:
-                codec = matches.previous(profile,
-                                         lambda match: match.name == 'audio_codec' and
-                                                       match.value == self.codec)
-            if not codec:
-                codec = matches.next(profile,
-                                     lambda match: match.name == 'audio_codec' and
-                                                   match.value == self.codec)
-            if not codec:
-                ret.append(profile)
-            if codec:
-                ret.extend(matches.conflicting(profile))
         return ret
 
 
