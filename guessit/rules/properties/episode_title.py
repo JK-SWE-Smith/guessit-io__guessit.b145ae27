@@ -148,9 +148,23 @@ class EpisodeTitleFromPosition(TitleBaseRule):
         return False
 
     def should_remove(self, match, matches, filepart, hole, context):
-        if match.name == 'episode_details':
+        """Determine if the match should be removed.
+    
+        Remove title matches that are not episode titles (i.e., titles not preceded by
+        episode-related matches like episode number, season, date, etc.)
+        """
+        if match.name != 'title':
             return False
-        return super().should_remove(match, matches, filepart, hole, context)
+    
+        # Check if there's an episode-related match before this title in the same filepart
+        previous_match = matches.previous(match, 
+                                           lambda m: m.name in self.previous_names and not m.private,
+                                           index=0)
+    
+        if previous_match:
+            return True
+    
+        return False
 
     def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
         if matches.named('episode_title'):
