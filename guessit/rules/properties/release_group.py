@@ -315,10 +315,6 @@ class AnimeReleaseGroup(Rule):
         to_remove = []
         to_append = []
 
-        # If a release_group is found before, ignore this kind of release_group rule.
-        if matches.named('release_group'):
-            return False
-
         if not matches.named('episode') and not matches.named('season') and matches.named('release_group'):
             # This doesn't seems to be an anime, and we already found another release_group.
             return False
