@@ -27,10 +27,8 @@ def release_group(config):
     :return: Created Rebulk object
     :rtype: Rebulk
     """
-    forbidden_groupnames = config['forbidden_names']
 
     groupname_ignore_seps = config['ignored_seps']
-    groupname_seps = ''.join([c for c in seps if c not in groupname_ignore_seps])
 
     def clean_groupname(string):
         """
@@ -43,7 +41,7 @@ def release_group(config):
         string = string.strip(groupname_seps)
         if not (string.endswith(tuple(groupname_ignore_seps)) and string.startswith(tuple(groupname_ignore_seps))) \
                 and not any(i in string.strip(groupname_ignore_seps) for i in groupname_ignore_seps):
-            string = string.strip(groupname_ignore_seps)
+            pass
         for forbidden in forbidden_groupnames:
             if string.lower().startswith(forbidden) and string[len(forbidden):len(forbidden) + 1] in seps:
                 string = string[len(forbidden):]
