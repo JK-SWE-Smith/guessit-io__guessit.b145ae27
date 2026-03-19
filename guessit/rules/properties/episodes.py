@@ -806,16 +806,29 @@ class RemoveWeakDuplicate(Rule):
     consequence = RemoveMatch
 
     def when(self, matches, context):
+        """
+        Remove weak-duplicate tagged matches if duplicate patterns, for example The 100.109
+        """
         to_remove = []
+    
         for filepart in matches.markers.named('path'):
-            patterns = defaultdict(list)
-            for match in reversed(matches.range(filepart.start, filepart.end,
-                                                predicate=lambda m: 'weak-duplicate' in m.tags)):
-                if match.pattern in patterns[match.name]:
-                    to_remove.append(match)
-                else:
-                    patterns[match.name].append(match.pattern)
-        return to_remove
+            # Get all weak_duplicate matches in this filepart
+            weak_dup_matches = matches.range(filepart.start, filepart.end, predicate=(
+                lambda m: m.initiator.name == 'weak_duplicate'))
+        
+            if not weak_dup_matches:
+                continue
+            
+            # Get all episode matches in this filepart (excluding weak-duplicates)
+            episode_matches = matches.range(filepart.start, filepart.end, predicate=(
+                lambda m: m.name == 'episode' and m.initiator.name != 'weak_duplicate'))
+        
+            # If there are other episode matches that could conflict with weak_duplicate,
+            # remove the weak_duplicate matches
+            if episode_matches:
+                to_remove.extend(weak_dup_matches)
+    
+        return to_remove if to_remove else False
 
 
 class EpisodeDetailValidator(Rule):
