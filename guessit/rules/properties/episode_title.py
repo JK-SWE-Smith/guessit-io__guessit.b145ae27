@@ -15,7 +15,7 @@ from ..properties.title import TitleFromPosition, TitleBaseRule
 from ..properties.type import TypeProcessor
 
 
-def episode_title(config):  # pylint:disable=unused-argument
+def episode_title(config):
     """
     Builder for rebulk object.
 
@@ -24,18 +24,19 @@ def episode_title(config):  # pylint:disable=unused-argument
     :return: Created Rebulk object
     :rtype: Rebulk
     """
-    previous_names = ('episode', 'episode_count',
-                      'season', 'season_count', 'date', 'title', 'year')
+    previous_names = ('episode', 'season', 'date')
 
-    rebulk = Rebulk(disabled=lambda context: is_disabled(context, 'episode_title'))
-    rebulk = rebulk.rules(RemoveConflictsWithEpisodeTitle(previous_names),
-                          EpisodeTitleFromPosition(previous_names),
-                          AlternativeTitleReplace(previous_names),
-                          TitleToEpisodeTitle,
-                          Filepart3EpisodeTitle,
-                          Filepart2EpisodeTitle,
-                          RenameEpisodeTitleWhenMovieType)
-    return rebulk
+    return Rebulk().default(
+        disabled=lambda context: is_disabled(context, 'episode_title')
+    ).rules(
+        RemoveConflictsWithEpisodeTitle(previous_names),
+        TitleToEpisodeTitle(),
+        EpisodeTitleFromPosition(previous_names),
+        AlternativeTitleReplace(previous_names),
+        RenameEpisodeTitleWhenMovieType(),
+        Filepart3EpisodeTitle(),
+        Filepart2EpisodeTitle()
+    )
 
 
 class RemoveConflictsWithEpisodeTitle(Rule):
@@ -209,10 +210,13 @@ class RenameEpisodeTitleWhenMovieType(Rule):
             return matches.named('episode_title')
 
     def then(self, matches, when_response, context):
-        for match in when_response:
-            matches.remove(match)
-            match.name = 'alternative_title'
-            matches.append(match)
+        """TODO: Implement this function"""
+        alternative_title = matches.named('alternative_title', index=0)
+        if alternative_title:
+            for title in when_response:
+                matches.remove(title)
+            alternative_title.name = 'episode_title'
+            matches.append(alternative_title)
 
 
 class Filepart3EpisodeTitle(Rule):
