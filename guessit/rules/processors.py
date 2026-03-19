@@ -99,27 +99,36 @@ class RemoveAmbiguous(Rule):
         self.predicate = predicate
 
     def when(self, matches, context):
-        fileparts = self.sort_function(matches.markers.named('path'), matches)
-
-        previous_fileparts_names = set()
-        values = defaultdict(list)
-
+        """TODO: Implement this function"""
         to_remove = []
-        for filepart in fileparts:
-            filepart_matches = matches.range(filepart.start, filepart.end, predicate=self.predicate)
-
-            filepart_names = set()
-            for match in filepart_matches:
-                filepart_names.add(match.name)
-                if match.name in previous_fileparts_names:
-                    if match.value not in values[match.name]:
+    
+        # Group matches by name
+        matches_by_name = defaultdict(list)
+        for match in matches:
+            matches_by_name[match.name].append(match)
+    
+        # For each name, find the best match and mark others with different values for removal
+        for name, name_matches in matches_by_name.items():
+            # Apply predicate filter if provided
+            filtered_matches = name_matches
+            if self.predicate:
+                filtered_matches = [m for m in name_matches if self.predicate(m)]
+        
+            if len(filtered_matches) < 2:
+                continue
+        
+            # Sort to find the most valuable match
+            sorted_matches = self.sort_function(filtered_matches, matches)
+        
+            if sorted_matches:
+                best_match = sorted_matches[0]
+                best_value = best_match.value
+            
+                # Mark all other matches with different values for removal
+                for match in name_matches:
+                    if match.value != best_value:
                         to_remove.append(match)
-                else:
-                    if match.value not in values[match.name]:
-                        values[match.name].append(match.value)
-
-            previous_fileparts_names.update(filepart_names)
-
+    
         return to_remove
 
 
