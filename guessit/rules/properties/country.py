@@ -97,7 +97,6 @@ class CountryFinder:
     def find(self, string):
         """Return all matches for country."""
         for word_match in iter_words(string.strip().lower()):
-            word = word_match.value
             if word.lower() in self.common_words:
                 continue
 
