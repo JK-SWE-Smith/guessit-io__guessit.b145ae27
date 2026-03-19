@@ -905,25 +905,24 @@ class RenameToDiscMatch(Rule):
     """
     Rename episodes detected with `d` episodeMarkers to `disc`.
     """
-
     consequence = [RenameMatch('disc'), RenameMatch('discMarker'), RemoveMatch]
 
+    def __init__(self, disc_markers):
+        super().__init__()
+        self.disc_markers = disc_markers
+
     def when(self, matches, context):
-        discs = []
-        markers = []
+        to_rename_disc = []
+        to_rename_disc_marker = []
         to_remove = []
 
-        disc_disabled = is_disabled(context, 'disc')
+        for episode in matches.named('episode'):
+            episode_marker = episode.children.named('episodeMarker', index=0)
+            if episode_marker and episode_marker.value.lower() in self.disc_markers:
+                to_rename_disc.append(episode)
+                to_rename_disc_marker.append(episode_marker)
+                to_remove.append(episode_marker)
 
-        for marker in matches.named('episodeMarker', predicate=lambda m: m.value.lower() == 'd'):
-            if disc_disabled:
-                to_remove.append(marker)
-                to_remove.extend(marker.initiator.children)
-                continue
-
-            markers.append(marker)
-            discs.extend(sorted(marker.initiator.children.named('episode'), key=lambda m: m.value))
-
-        if discs or markers or to_remove:
-            return discs, markers, to_remove
+        if to_rename_disc or to_rename_disc_marker or to_remove:
+            return to_rename_disc, to_rename_disc_marker, to_remove
         return False
