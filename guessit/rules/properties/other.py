@@ -221,27 +221,16 @@ class ValidateMuxRule(Rule):
 
 class ValidateHardcodedSubs(Rule):
     """Validate HC matches."""
-
     priority = 32
     consequence = RemoveMatch
 
     def when(self, matches, context):
-        to_remove = []
-        for hc_match in matches.named('other', predicate=lambda match: match.value == 'Hardcoded Subtitles'):
-            next_match = matches.next(hc_match, predicate=lambda match: match.name == 'subtitle_language', index=0)
-            if next_match and not matches.holes(hc_match.end, next_match.start,
-                                                predicate=lambda match: match.value.strip(seps)):
-                continue
-
-            previous_match = matches.previous(hc_match,
-                                              predicate=lambda match: match.name == 'subtitle_language', index=0)
-            if previous_match and not matches.holes(previous_match.end, hc_match.start,
-                                                    predicate=lambda match: match.value.strip(seps)):
-                continue
-
-            to_remove.append(hc_match)
-
-        return to_remove
+        ret = []
+        for hc in matches.named('other', lambda match: 'other.validate.hc' in match.tags):
+            source_match = matches.previous(hc, lambda match: match.initiator.name == 'source', 0)
+            if not source_match or matches.input_string[source_match.end:hc.start].strip(seps):
+                ret.append(hc)
+        return ret
 
 
 class ValidateStreamingServiceNeighbor(Rule):
