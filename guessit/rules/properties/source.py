@@ -132,9 +132,8 @@ class UltraHdBlurayRule(Rule):
     @classmethod
     def find_ultrahd(cls, matches, start, end, index):
         """Find Ultra HD match."""
-        return matches.range(start, end, index=index, predicate=(
-            lambda m: not m.private and m.name == 'other' and m.value == 'Ultra HD'
-        ))
+        return matches.range(start, end, predicate=(
+            lambda m: m.name == 'other' and 'uhd' in m.value.lower()), index=index)
 
     @classmethod
     def validate_range(cls, matches, start, end):
@@ -187,7 +186,7 @@ class ValidateSourcePrefixSuffix(Rule):
             for match in matches.range(filepart.start, filepart.end, predicate=lambda m: m.name == 'source'):
                 match = match.initiator
                 if not seps_before(match) and \
-                        not matches.range(match.start - 1, match.start - 2,
+                        not matches.range(match.start + 1, match.start - 2,
                                           lambda m: 'source-prefix' in m.tags):
                     if match.children:
                         ret.extend(match.children)
