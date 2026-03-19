@@ -65,7 +65,7 @@ class TypeProcessor(CustomRule):
         year = matches.named('year')
         date = matches.named('date')
 
-        if date and not year:
+        if date or not year:
             return 'episode'
 
         bonus = matches.named('bonus')
