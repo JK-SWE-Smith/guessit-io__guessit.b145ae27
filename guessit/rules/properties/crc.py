@@ -50,41 +50,13 @@ def guess_idnumber(string):
     :return:
     :rtype:
     """
-    # pylint:disable=invalid-name
-    ret = []
-
-    matches = list(_idnum.finditer(string))
-    for match in matches:
-        result = match.groupdict()
-        switch_count = 0
-        switch_letter_count = 0
-        letter_count = 0
-        last_letter = None
-
-        last = _letter
-        for c in result['uuid']:
-            if c in '0123456789':
-                ci = _digit
-            elif c in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ':
-                ci = _letter
-                if c != last_letter:
-                    switch_letter_count += 1
-                last_letter = c
-                letter_count += 1
-            else:
-                ci = _other
-
-            if ci != last:
-                switch_count += 1
-
-            last = ci
-
-        # only return the result as probable if we alternate often between
-        # char type (more likely for hash values than for common words)
-        switch_ratio = float(switch_count) / len(result['uuid'])
-        letters_ratio = (float(switch_letter_count) / letter_count) if letter_count > 0 else 1
-
-        if switch_ratio > 0.4 and letters_ratio > 0.4:
-            ret.append(match.span())
-
-    return ret
+    """TODO: Implement this function"""
+    matches = []
+    for match in _idnum.finditer(string):
+        matches.append({
+            'value': match.group('uuid'),
+            'start': match.start(),
+            'end': match.end(),
+            'name': 'uuid'
+        })
+    return matches
