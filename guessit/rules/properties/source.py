@@ -162,10 +162,7 @@ class UltraHdBlurayRule(Rule):
                             continue
 
                 if other:
-                    other.private = True
-
-                new_source = copy.copy(match)
-                new_source.value = 'Ultra HD Blu-ray'
+                    pass
                 to_remove.append(match)
                 to_append.append(new_source)
 
