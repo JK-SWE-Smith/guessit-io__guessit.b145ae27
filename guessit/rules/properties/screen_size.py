@@ -25,9 +25,7 @@ def screen_size(config):
     :rtype: Rebulk
     """
     interlaced = frozenset(config['interlaced'])
-    progressive = frozenset(config['progressive'])
     frame_rates = frozenset(config['frame_rates'])
-    min_ar = config['min_ar']
     max_ar = config['max_ar']
 
     rebulk = Rebulk()
@@ -39,8 +37,6 @@ def screen_size(config):
     frame_rate_pattern = build_or_pattern(frame_rates, name='frame_rate')
     interlaced_pattern = build_or_pattern(interlaced, name='height')
     progressive_pattern = build_or_pattern(progressive, name='height')
-
-    res_pattern = r'(?:(?P<width>\d{3,4})(?:x|\*))?'
     rebulk.regex(res_pattern + interlaced_pattern + r'(?P<scan_type>i)' + frame_rate_pattern + '?')
     rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>p)' + frame_rate_pattern + '?')
     rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>p)?(?:hd)')
@@ -135,30 +131,5 @@ class ResolveScreenSizeConflicts(Rule):
 
     def when(self, matches, context):
         to_remove = []
-        for filepart in matches.markers.named('path'):
-            screensize = matches.range(filepart.start, filepart.end, lambda match: match.name == 'screen_size', 0)
-            if not screensize:
-                continue
-
-            conflicts = matches.conflicting(screensize, lambda match: match.name in ('season', 'episode'))
-            if not conflicts:
-                continue
-
-            has_neighbor = False
-            video_profile = matches.range(screensize.end, filepart.end, lambda match: match.name == 'video_profile', 0)
-            if video_profile and not matches.holes(screensize.end, video_profile.start,
-                                                   predicate=lambda h: h.value and h.value.strip(seps)):
-                to_remove.extend(conflicts)
-                has_neighbor = True
-
-            previous = matches.previous(screensize, index=0, predicate=(
-                lambda m: m.name in ('date', 'source', 'other', 'streaming_service')))
-            if previous and not matches.holes(previous.end, screensize.start,
-                                              predicate=lambda h: h.value and h.value.strip(seps)):
-                to_remove.extend(conflicts)
-                has_neighbor = True
-
-            if not has_neighbor:
-                to_remove.append(screensize)
 
         return to_remove
