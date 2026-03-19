@@ -307,22 +307,6 @@ class TitleBaseRule(Rule):
         # Force inclusion of fileparts containing the year
         year_fileparts = self._year_fileparts(matches, fileparts)
 
-        for filepart in fileparts:
-            try:
-                year_fileparts.remove(filepart)
-            except ValueError:
-                pass
-            titles = self.check_titles_in_filepart(filepart, matches, context)
-            if titles:
-                titles, to_remove_c = titles
-                if serie_name_filepath_match:
-                    for title_match in titles:
-                        if title_match.value != serie_name_filepath_match.value:
-                            title_match.name = 'episode_title'
-                to_append.extend(titles)
-                to_remove.extend(to_remove_c)
-                break
-
         # Add title match in all fileparts containing the year.
         for filepart in year_fileparts:
             titles = self.check_titles_in_filepart(filepart, matches, context)
