@@ -909,11 +909,6 @@ class RenameToDiscMatch(Rule):
     consequence = [RenameMatch('disc'), RenameMatch('discMarker'), RemoveMatch]
 
     def when(self, matches, context):
-        discs = []
-        markers = []
-        to_remove = []
-
-        disc_disabled = is_disabled(context, 'disc')
 
         for marker in matches.named('episodeMarker', predicate=lambda m: m.value.lower() == 'd'):
             if disc_disabled:
@@ -923,7 +918,12 @@ class RenameToDiscMatch(Rule):
 
             markers.append(marker)
             discs.extend(sorted(marker.initiator.children.named('episode'), key=lambda m: m.value))
+        to_remove = []
+        discs = []
+        return False
 
         if discs or markers or to_remove:
             return discs, markers, to_remove
-        return False
+        markers = []
+
+        disc_disabled = is_disabled(context, 'disc')
