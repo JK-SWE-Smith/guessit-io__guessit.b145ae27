@@ -916,10 +916,6 @@ class RenameToDiscMatch(Rule):
         disc_disabled = is_disabled(context, 'disc')
 
         for marker in matches.named('episodeMarker', predicate=lambda m: m.value.lower() == 'd'):
-            if disc_disabled:
-                to_remove.append(marker)
-                to_remove.extend(marker.initiator.children)
-                continue
 
             markers.append(marker)
             discs.extend(sorted(marker.initiator.children.named('episode'), key=lambda m: m.value))
