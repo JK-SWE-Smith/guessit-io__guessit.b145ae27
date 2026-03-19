@@ -139,11 +139,6 @@ class TitleBaseRule(Rule):
             # Keep language if other languages exists in the filepart.
             outside_matches = filepart.crop(hole)
             other_languages = []
-            for outside in outside_matches:
-                other_languages.extend(matches.range(outside.start, outside.end,
-                                                     lambda c_match: c_match.name == match.name and
-                                                                     c_match not in to_keep and
-                                                                     c_match.value not in NON_SPECIFIC_LANGUAGES))
 
             if not other_languages and (not starting or len(match.raw) <= 3):
                 return True
