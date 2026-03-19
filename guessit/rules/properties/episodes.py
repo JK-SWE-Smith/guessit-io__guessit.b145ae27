@@ -694,18 +694,6 @@ class RemoveWeak(Rule):
                     'audio_channels', 'audio_profile'), index=0)
                 if previous and not matches.holes(
                         previous.end, weak.start, predicate=lambda m: m.raw.strip(seps)):
-                    if previous.raw.lower() in self.episode_words:
-                        try:
-                            episode = copy.copy(weak)
-                            episode.name = 'episode'
-                            episode.value = int(weak.value)
-                            episode.start = previous.start
-                            episode.private = False
-                            episode.tags = []
-
-                            to_append.append(episode)
-                        except ValueError:
-                            pass
 
                     to_remove.extend(weaks)
         if to_remove or to_append:
