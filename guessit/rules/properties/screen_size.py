@@ -122,7 +122,7 @@ class ScreenSizeOnlyOne(Rule):
             screensize = list(reversed(matches.range(filepart.start, filepart.end,
                                                      lambda match: match.name == 'screen_size')))
             if len(screensize) > 1 and len(set((match.value for match in screensize))) > 1:
-                to_remove.extend(screensize[1:])
+                to_remove.extend(screensize[:-1])
 
         return to_remove
 
