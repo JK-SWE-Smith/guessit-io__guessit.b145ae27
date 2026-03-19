@@ -219,32 +219,30 @@ class LanguageFinder:
         Undetermined language matches are removed if a regular language is found.
         Multi language matches are removed if there are only undetermined language matches
         """
-        regular_lang_map = defaultdict(set)
-        undetermined_map = defaultdict(set)
-        multi_map = defaultdict(set)
-
-        for match in self.iter_language_matches(string):
-            key = match.property_name
-            if match.lang == UNDETERMINED:
-                undetermined_map[key].add(match)
-            elif match.lang == MULTIPLE:
-                multi_map[key].add(match)
-            else:
-                regular_lang_map[key].add(match)
-
-        for key, values in multi_map.items():
-            if key in regular_lang_map or key not in undetermined_map:
-                for value in values:
-                    yield to_rebulk_match(value)
-
-        for key, values in undetermined_map.items():
-            if key not in regular_lang_map:
-                for value in values:
-                    yield to_rebulk_match(value)
-
-        for values in regular_lang_map.values():
-            for value in values:
-                yield to_rebulk_match(value)
+        matches = list(self.iter_language_matches(string))
+    
+        if not matches:
+            return matches
+    
+        # Check if we have any regular languages (not UNDETERMINED or MULTIPLE)
+        has_regular_language = any(match.lang not in NON_SPECIFIC_LANGUAGES for match in matches)
+    
+        # Check if we have only undetermined/multiple languages
+        has_only_non_specific = all(match.lang in NON_SPECIFIC_LANGUAGES for match in matches)
+    
+        # Filter matches based on the rules
+        filtered_matches = []
+        for match in matches:
+            # Remove undetermined language matches if a regular language is found
+            if match.lang == UNDETERMINED and has_regular_language:
+                continue
+            # Remove multi language matches if there are only undetermined language matches
+            if match.lang == MULTIPLE and has_only_non_specific:
+                continue
+            filtered_matches.append(match)
+    
+        # Convert to rebulk format
+        return [to_rebulk_match(match) for match in filtered_matches]
 
     def iter_language_matches(self, string):
         """
