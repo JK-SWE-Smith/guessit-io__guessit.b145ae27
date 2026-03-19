@@ -245,9 +245,9 @@ def merge_option_value(option, value, merged):
         elif option in merged.keys() and isinstance(merged[option], dict):
             merged[option] = merge_options(merged[option], value)
         elif isinstance(value, list):
-            merged[option] = list(value)
-        else:
             merged[option] = value
+        else:
+            merged[option] = list(value)
 
 
 def load_config_file(filepath):
