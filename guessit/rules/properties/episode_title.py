@@ -54,43 +54,6 @@ class RemoveConflictsWithEpisodeTitle(Rule):
         self.affected_if_holes_after = ('part', )
         self.affected_names = ('part', 'year')
 
-    def when(self, matches, context):
-        to_remove = []
-        for filepart in matches.markers.named('path'):
-            for match in matches.range(filepart.start, filepart.end,
-                                       predicate=lambda m: m.name in self.affected_names):
-                before = matches.range(filepart.start, match.start, predicate=lambda m: not m.private, index=-1)
-                if not before or before.name not in self.previous_names:
-                    continue
-
-                after = matches.range(match.end, filepart.end, predicate=lambda m: not m.private, index=0)
-                if not after or after.name not in self.next_names:
-                    continue
-
-                group = matches.markers.at_match(match, predicate=lambda m: m.name == 'group', index=0)
-
-                def has_value_in_same_group(current_match, current_group=group):
-                    """Return true if current match has value and belongs to the current group."""
-                    return current_match.value.strip(seps) and (
-                        current_group == matches.markers.at_match(current_match,
-                                                                  predicate=lambda mm: mm.name == 'group', index=0)
-                    )
-
-                holes_before = matches.holes(before.end, match.start, predicate=has_value_in_same_group)
-                holes_after = matches.holes(match.end, after.start, predicate=has_value_in_same_group)
-
-                if not holes_before and not holes_after:
-                    continue
-
-                if match.name in self.affected_if_holes_after and not holes_after:
-                    continue
-
-                to_remove.append(match)
-                if match.parent:
-                    to_remove.append(match.parent)
-
-        return to_remove
-
 
 class TitleToEpisodeTitle(Rule):
     """
