@@ -84,7 +84,6 @@ def __parse_roman(value):
         raise ValueError(f'Invalid Roman numeral: {value}')
 
     result = 0
-    index = 0
     for num, integer in __romanNumeralMap:
         while value[index:index + len(num)] == num:
             result += integer
