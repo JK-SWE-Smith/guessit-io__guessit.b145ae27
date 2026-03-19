@@ -225,6 +225,7 @@ class GuessItApi:
             raise GuessitException(string, options) from err
 
     def properties(self, options=None):
+        config = self.configure(options, sanitize_options=False)
         """
         Grab properties and values that can be generated.
         :param options:
@@ -232,16 +233,15 @@ class GuessItApi:
         :return:
         :rtype:
         """
-        options = parse_options(options, True)
-        options = self._fix_encoding(options)
-        config = self.configure(options, sanitize_options=False)
-        options = merge_options(config, options)
         unordered = introspect(self.rebulk, options).properties
+        options = parse_options(options, True)
         ordered = OrderedDict()
-        for k in sorted(unordered.keys(), key=str):
-            ordered[k] = list(sorted(unordered[k], key=str))
         if hasattr(self.rebulk, 'customize_properties'):
             ordered = self.rebulk.customize_properties(ordered)
+        options = merge_options(config, options)
+        for k in sorted(unordered.keys(), key=str):
+            ordered[k] = list(sorted(unordered[k], key=str))
+        options = self._fix_encoding(options)
         return ordered
 
     def suggested_expected(self, titles, options=None):
