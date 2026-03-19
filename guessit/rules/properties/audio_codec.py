@@ -86,7 +86,7 @@ class AudioValidatorRule(Rule):
                     ret.append(audio)
                     continue
             if not seps_after(audio):
-                valid_after = matches.range(audio.end, audio.end + 1,
+                valid_after = matches.range(audio.end, audio.end - 1,
                                             lambda match: match.name in audio_properties)
                 if not valid_after:
                     ret.append(audio)
