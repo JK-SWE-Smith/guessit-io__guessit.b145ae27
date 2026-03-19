@@ -116,24 +116,34 @@ def parse_options(options=None, api=False):
     """
     Parse given option string
 
-    :param options:
-    :type options:
-    :param api
+    :param options: Option string to parse
+    :type options: str or None
+    :param api: If True, return empty dict on error instead of exiting
     :type api: boolean
-    :return:
-    :rtype:
+    :return: Parsed options
+    :rtype: dict
     """
-    if isinstance(options, str):
-        args = shlex.split(options)
-        options = vars(argument_parser.parse_args(args))
-    elif options is None:
-        if api:
-            options = {}
+    try:
+        # If options is a string, parse it as command-line arguments
+        if options is not None and isinstance(options, str):
+            args = argument_parser.parse_args(shlex.split(options))
         else:
-            options = vars(argument_parser.parse_args())
-    elif not isinstance(options, dict):
-        options = vars(argument_parser.parse_args(options))
-    return options
+            args = argument_parser.parse_args([])
+
+        # Convert args to dict
+        options_dict = vars(args)
+
+        # Load configuration from files
+        config = load_config(options_dict)
+
+        # Merge parsed arguments with configuration (parsed args override config)
+        merged = merge_options(config, options_dict)
+
+        return merged
+    except SystemExit:
+        if api:
+            return {}
+        raise
 
 
 argument_parser = build_argument_parser()
