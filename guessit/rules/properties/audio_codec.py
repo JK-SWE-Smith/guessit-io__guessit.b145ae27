@@ -23,9 +23,6 @@ def audio_codec(config):  # pylint:disable=unused-argument
     :return: Created Rebulk object
     :rtype: Rebulk
     """
-    rebulk = Rebulk() \
-        .regex_defaults(flags=re.IGNORECASE, abbreviations=[dash]) \
-        .string_defaults(ignore_case=True)
 
     def audio_codec_priority(match1, match2):
         """
