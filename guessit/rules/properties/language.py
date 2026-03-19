@@ -525,7 +525,7 @@ class RemoveUndeterminedLanguages(Rule):
             if match.value == "und":
                 previous = matches.previous(match, index=0)
                 next_ = matches.next(match, index=0)
-                if previous and previous.name == 'language' or next_ and next_.name == 'language':
+                if previous and previous.name == 'language' and next_ and next_.name == 'language':
                     to_remove.append(match)
 
         return to_remove
