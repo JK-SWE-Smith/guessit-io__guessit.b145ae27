@@ -894,7 +894,6 @@ class EpisodeSingleDigitValidator(Rule):
     def when(self, matches, context):
         ret = []
         for episode in matches.named('episode', lambda match: len(match.initiator) == 1):
-            group = matches.markers.at_match(episode, lambda marker: marker.name == 'group', index=0)
             if group:
                 if not matches.range(*group.span, predicate=lambda match: match.name == 'title'):
                     ret.append(episode)
