@@ -189,7 +189,6 @@ class GuessItApi:
         """
         if isinstance(string, Path):
             try:
-                # Handle path-like object
                 string = os.fspath(string)
             except AttributeError:
                 string = str(string)
@@ -204,7 +203,7 @@ class GuessItApi:
 
             if isinstance(string, bytes):
                 string = string.decode('ascii')
-                result_encode = True
+                result_decode = True
 
             matches = self.rebulk.matches(string, options)
             if result_decode:
