@@ -485,22 +485,30 @@ class SeePatternRange(Rule):
         to_remove = []
         to_append = []
 
-        for separator in matches.tagged('see-pattern', lambda m: m.name == 'episodeSeparator'):
-            previous_match = matches.previous(separator, lambda m: m.name == 'episode' and 'see-pattern' in m.tags, 0)
-            next_match = matches.next(separator, lambda m: m.name == 'season' and 'see-pattern' in m.tags, 0)
-            if not next_match:
-                continue
-
-            next_match = matches.next(next_match, lambda m: m.name == 'episode' and 'see-pattern' in m.tags, 0)
-            if previous_match and next_match and separator.value in self.range_separators:
-                to_remove.append(next_match)
-
-                for episode_number in range(previous_match.value + 1, next_match.value + 1):
-                    match = copy.copy(next_match)
-                    match.value = episode_number
-                    to_append.append(match)
-
-            to_remove.append(separator)
+        # Find see-pattern matches
+        for see_pattern_match in matches.named('episode', predicate=lambda m: 'see-pattern' in m.tags):
+            initiator = see_pattern_match.initiator
+            
+            # Find episode separators in the initiator's children
+            separators = initiator.children.named('episodeSeparator')
+            
+            for separator in separators:
+                if separator.value in self.range_separators:
+                    # Find previous and next episode matches
+                    previous_match = matches.previous(separator, lambda m: m.name == 'episode', 0)
+                    next_match = matches.next(separator, lambda m: m.name == 'episode', 0)
+                    
+                    if previous_match and next_match:
+                        # Create intermediate episode matches
+                        for episode_number in range(previous_match.value + 1, next_match.value):
+                            match = copy.copy(next_match)
+                            match.value = episode_number
+                            initiator.children.append(match)
+                            to_append.append(match)
+                        
+                        to_append.append(next_match)
+                
+                to_remove.append(separator)
 
         if to_remove or to_append:
             return to_remove, to_append
