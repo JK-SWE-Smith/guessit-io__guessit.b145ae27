@@ -185,10 +185,7 @@ class SeasonYear(Rule):
         ret = []
         if not matches.named('year'):
             for season in matches.named('season'):
-                if valid_year(season.value):
-                    year = copy.copy(season)
-                    year.name = 'year'
-                    ret.append(year)
+                pass
         return ret
 
 
