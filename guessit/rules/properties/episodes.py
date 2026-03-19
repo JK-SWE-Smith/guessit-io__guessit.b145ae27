@@ -87,43 +87,57 @@ def episodes(config):
         episode/season separated by a weak discrete separator should be consecutive, unless a strong discrete separator
         or a range separator is present in the chain (1.3&5 is valid, but 1.3-5 is not valid and 1.3.5 is not valid)
         """
-        values = match.children.to_dict()
-        if 'season' in values and is_iterable(values['season']):
-            # Season numbers must be in natural order to be validated.
-            if not list(sorted(values['season'])) == values['season']:
-                return False
-        if 'episode' in values and is_iterable(values['episode']):
-            # Season numbers must be in natural order to be validated.
-            if not list(sorted(values['episode'])) == values['episode']:
-                return False
-
-        def is_consecutive(property_name):
-            """
-            Check if the property season or episode has valid consecutive values.
-            :param property_name:
-            :type property_name:
-            :return:
-            :rtype:
-            """
-            previous_match = None
-            valid = True
-            for current_match in match.children.named(property_name):
-                if previous_match:
-                    match.children.previous(current_match,
-                                            lambda m: m.name == property_name + 'Separator')
-                    separator = match.children.previous(current_match,
-                                                        lambda m: m.name == property_name + 'Separator', 0)
-                    if separator:
-                        if separator.raw not in range_separators and separator.raw in weak_discrete_separators:
-                            if not 0 < current_match.value - previous_match.value <= max_range_gap + 1:
-                                valid = False
-                        if separator.raw in strong_discrete_separators:
-                            valid = True
-                            break
-                previous_match = current_match
-            return valid
-
-        return is_consecutive('episode') and is_consecutive('season')
+        from ..common import seps_no_fs
+        from ...reutils import build_or_pattern
+    
+        # Get the range_separators from the config (accessed via closure)
+        range_separators = config.get('range_separators', ['-'])
+        weak_discrete_separators = list(sep for sep in seps_no_fs if sep not in range_separators)
+        strong_discrete_separators = config.get('discrete_separators', [])
+    
+        # Get the initiator (the chain match) and its children
+        initiator = match.initiator
+        if not initiator or not hasattr(initiator, 'children'):
+            return True
+    
+        children = initiator.children
+        if not children:
+            return True
+    
+        # Find all season/episode matches and their separators
+        values = []
+        for child in children:
+            if child.name in ('season', 'episode') and not child.private:
+                values.append(child)
+    
+        if len(values) < 2:
+            return True
+    
+        # Check each pair of consecutive values
+        for i in range(len(values) - 1):
+            current = values[i]
+            next_val = values[i + 1]
+        
+            # Find the separator between them
+            separator = None
+            for child in children:
+                if child.private and child.name in ('episodeSeparator', 'seasonSeparator'):
+                    if child.start == current.end and child.end == next_val.start:
+                        separator = child
+                        break
+        
+            if separator is None:
+                continue
+        
+            # Check if it's a weak discrete separator
+            if separator.value in weak_discrete_separators:
+                # Values should be consecutive
+                if next_val.value != current.value + 1:
+                    return False
+        
+            # Strong discrete separators and range separators are always valid
+    
+        return True
 
     def validate_roman(match):
         """
