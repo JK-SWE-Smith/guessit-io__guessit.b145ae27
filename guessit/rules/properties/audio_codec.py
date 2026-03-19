@@ -79,12 +79,6 @@ class AudioValidatorRule(Rule):
 
         audio_list = matches.range(predicate=lambda match: match.name in audio_properties)
         for audio in audio_list:
-            if not seps_before(audio):
-                valid_before = matches.range(audio.start - 1, audio.start,
-                                             lambda match: match.name in audio_properties)
-                if not valid_before:
-                    ret.append(audio)
-                    continue
             if not seps_after(audio):
                 valid_after = matches.range(audio.end, audio.end + 1,
                                             lambda match: match.name in audio_properties)
