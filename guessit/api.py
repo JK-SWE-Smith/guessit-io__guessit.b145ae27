@@ -256,7 +256,6 @@ class GuessItApi:
         """
         suggested = []
         for title in titles:
-            guess = self.guessit(title, options)
             if len(guess) != 2 or 'title' not in guess:
                 suggested.append(title)
 
