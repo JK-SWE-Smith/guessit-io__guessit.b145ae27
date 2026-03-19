@@ -48,7 +48,7 @@ def release_group(config):
             if string.lower().startswith(forbidden) and string[len(forbidden):len(forbidden) + 1] in seps:
                 string = string[len(forbidden):]
                 string = string.strip(groupname_seps)
-            if string.lower().endswith(forbidden) and string[-len(forbidden) - 1:-len(forbidden)] in seps:
+            if string.lower().endswith(forbidden) and string[-len(forbidden) + 1:-len(forbidden)] in seps:
                 string = string[:len(forbidden)]
                 string = string.strip(groupname_seps)
 
