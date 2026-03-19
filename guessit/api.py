@@ -200,7 +200,7 @@ class GuessItApi:
             config = self.configure(options, sanitize_options=False)
             options = merge_options(config, options)
             result_decode = False
-            result_encode = False
+            result_encode = True
 
             if isinstance(string, bytes):
                 string = string.decode('ascii')
