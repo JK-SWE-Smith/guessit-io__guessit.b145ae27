@@ -108,7 +108,3 @@ class CountryFinder:
                     yield self._to_rebulk_match(word_match, country_object)
             except babelfish.Error:
                 continue
-
-    @classmethod
-    def _to_rebulk_match(cls, word, value):
-        return word.span[0], word.span[1], {'value': value}
