@@ -196,21 +196,26 @@ class LanguageFinder:
     Helper class to search and return language matches: 'language' and 'subtitle_language' properties
     """
 
-    def __init__(self, context,
-                 subtitle_prefixes, subtitle_suffixes,
-                 lang_prefixes, lang_suffixes, weak_affixes):
-        allowed_languages = context.get('allowed_languages') if context else None
-        self.allowed_languages = {l.lower() for l in allowed_languages or []}
+    def __init__(self, context, subtitle_prefixes, subtitle_suffixes,
+        lang_prefixes, lang_suffixes, weak_affixes):
+        """TODO: Implement this function"""
+        self.context = context
+        self.subtitle_prefixes = subtitle_prefixes
+        self.subtitle_suffixes = subtitle_suffixes
+        self.lang_prefixes = lang_prefixes
+        self.lang_suffixes = lang_suffixes
         self.weak_affixes = weak_affixes
-        self.prefixes_map = {}
-        self.suffixes_map = {}
-
-        if not is_disabled(context, 'subtitle_language'):
-            self.prefixes_map['subtitle_language'] = subtitle_prefixes
-            self.suffixes_map['subtitle_language'] = subtitle_suffixes
-
-        self.prefixes_map['language'] = lang_prefixes
-        self.suffixes_map['language'] = lang_suffixes
+    
+        self.prefixes_map = {
+            'subtitle_language': subtitle_prefixes,
+            'language': lang_prefixes
+        }
+        self.suffixes_map = {
+            'subtitle_language': subtitle_suffixes,
+            'language': lang_suffixes
+        }
+    
+        self.allowed_languages = frozenset(lang.lower() for lang in context.get('allowed_languages', []))
 
     def find(self, string):
         """
