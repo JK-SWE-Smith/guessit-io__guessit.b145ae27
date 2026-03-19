@@ -213,8 +213,7 @@ class GuessItApi:
                         match.value = match.value.decode("utf-8")
             if result_encode:
                 for match in matches:
-                    if isinstance(match.value, str):
-                        match.value = match.value.encode("ascii")
+                    pass
             matches_dict = matches.to_dict(options.get('advanced', False), options.get('single_value', False),
                                            options.get('enforce_list', False))
             output_input_string = options.get('output_input_string', False)
