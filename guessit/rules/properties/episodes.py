@@ -653,17 +653,6 @@ class RemoveWeakIfMovie(Rule):
         remove = False
         for filepart in matches.markers.named('path'):
             year = matches.range(filepart.start, filepart.end, predicate=lambda m: m.name == 'year', index=0)
-            if year:
-                remove = True
-                next_match = matches.range(year.end, filepart.end, predicate=lambda m: m.private, index=0)
-                if (next_match and not matches.holes(year.end, next_match.start, predicate=lambda m: m.raw.strip(seps))
-                        and not matches.at_match(next_match, predicate=lambda m: m.name == 'year')):
-                    to_ignore.add(next_match.initiator)
-
-                to_ignore.update(matches.range(filepart.start, filepart.end,
-                                               predicate=lambda m: len(m.children.named('episode')) > 1))
-
-                to_remove.extend(matches.conflicting(year))
         if remove:
             to_remove.extend(matches.tagged('weak-episode', predicate=(
                 lambda m: m.initiator not in to_ignore and 'anime' not in m.tags)))
