@@ -37,14 +37,30 @@ class BonusTitleRule(Rule):
     """
     dependency = TitleFromPosition
     consequence = AppendMatch
-
     properties = {'bonus_title': [None]}
 
-    def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
-        bonus_number = matches.named('bonus', lambda match: not match.private, index=0)
-        if bonus_number:
-            filepath = matches.markers.at_match(bonus_number, lambda marker: marker.name == 'path', 0)
-            hole = matches.holes(bonus_number.end, filepath.end + 1, formatter=cleanup, index=0)
-            if hole and hole.value:
-                hole.name = 'bonus_title'
-                return hole
+    def when(self, matches, context):
+        """Find bonus title after bonus."""
+        # Get all bonus matches
+        bonus_matches = matches.named('bonus')
+        
+        # If no bonus matches, return None
+        if not bonus_matches:
+            return None
+        
+        # Get all title matches
+        title_matches = matches.named('title')
+        
+        # If no title matches, return None
+        if not title_matches:
+            return None
+        
+        # Find titles that come after the bonus
+        result = []
+        for bonus in bonus_matches:
+            for title in title_matches:
+                # Check if title comes after bonus
+                if title.start > bonus.end:
+                    result.append(title)
+        
+        return result if result else None
