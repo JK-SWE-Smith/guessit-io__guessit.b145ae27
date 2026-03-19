@@ -266,31 +266,30 @@ class LanguageFinder:
                 yield match
 
     def iter_matches_for_candidate(self, language_word):
-        """
-        Return language matches for the given candidate word.
-        """
-        tuples = [
-            (language_word, language_word.next_word,
-             self.prefixes_map,
-             lambda string, prefix: string.startswith(prefix),
-             lambda string, prefix: string[len(prefix):]),
-            (language_word.next_word, language_word,
-             self.suffixes_map,
-             lambda string, suffix: string.endswith(suffix),
-             lambda string, suffix: string[:len(string) - len(suffix)])
-        ]
-
-        for word, fallback_word, affixes, is_affix, strip_affix in tuples:
-            if not word:
-                continue
-
-            match = self.find_match_for_word(word, fallback_word, affixes, is_affix, strip_affix)
+            """
+            Return language matches for the given candidate word.
+            """
+            # Check for prefix matches
+            match = self.find_match_for_word(
+                language_word,
+                None,
+                self.prefixes_map,
+                lambda word, affix: word.startswith(affix),
+                lambda word, affix: word[len(affix):] if word.startswith(affix) else None
+            )
             if match:
                 yield match
 
-        match = self.find_language_match_for_word(language_word)
-        if match:
-            yield match
+            # Check for suffix matches
+            match = self.find_match_for_word(
+                language_word,
+                None,
+                self.suffixes_map,
+                lambda word, affix: word.endswith(affix),
+                lambda word, affix: word[:-len(affix)] if word.endswith(affix) else None
+            )
+            if match:
+                yield match
 
     def find_match_for_word(self, word, fallback_word, affixes, is_affix, strip_affix):
         """
