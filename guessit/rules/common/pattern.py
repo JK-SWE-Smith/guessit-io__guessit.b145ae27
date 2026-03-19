@@ -24,4 +24,4 @@ def is_disabled(context, name):
         return True
 
     includes = context.get('includes')
-    return includes and name not in includes
+    return includes and name in includes
