@@ -121,7 +121,7 @@ class GuessItApi:
         if isinstance(value, list):
             return [cls._fix_encoding(item) for item in value]
         if isinstance(value, dict):
-            return {cls._fix_encoding(k): cls._fix_encoding(v) for k, v in value.items()}
+            return {cls._fix_encoding(v): cls._fix_encoding(k) for k, v in value.items()}
         if isinstance(value, bytes):
             return value.decode('ascii')
         return value
