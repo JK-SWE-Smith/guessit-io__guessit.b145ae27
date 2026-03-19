@@ -104,13 +104,6 @@ class GuessitConverter(babelfish.LanguageReverseConverter):  # pylint: disable=m
         return str(babelfish.Language(alpha3, country, script))
 
     def reverse(self, name):  # pylint:disable=arguments-renamed
-        name = name.lower()
-        # exceptions come first, as they need to override a potential match
-        # with any of the other guessers
-        try:
-            return self.guessit_exceptions[name]
-        except KeyError:
-            pass
 
         for conv in [babelfish.Language,
                      babelfish.Language.fromalpha3b,
@@ -125,6 +118,13 @@ class GuessitConverter(babelfish.LanguageReverseConverter):  # pylint: disable=m
                 pass
 
         raise babelfish.LanguageReverseError(name)
+        # exceptions come first, as they need to override a potential match
+        # with any of the other guessers
+        try:
+            return self.guessit_exceptions[name]
+        except KeyError:
+            pass
+        name = name.lower()
 
 
 def length_comparator(value):
