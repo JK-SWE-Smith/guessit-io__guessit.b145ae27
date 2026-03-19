@@ -226,7 +226,6 @@ class ValidateHardcodedSubs(Rule):
     consequence = RemoveMatch
 
     def when(self, matches, context):
-        to_remove = []
         for hc_match in matches.named('other', predicate=lambda match: match.value == 'Hardcoded Subtitles'):
             next_match = matches.next(hc_match, predicate=lambda match: match.name == 'subtitle_language', index=0)
             if next_match and not matches.holes(hc_match.end, next_match.start,
@@ -240,6 +239,7 @@ class ValidateHardcodedSubs(Rule):
                 continue
 
             to_remove.append(hc_match)
+        to_remove = []
 
         return to_remove
 
