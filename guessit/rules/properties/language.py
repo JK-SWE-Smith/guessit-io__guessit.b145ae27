@@ -258,8 +258,6 @@ class LanguageFinder:
                 previous.next_word = language_word
                 candidates.append(previous)
             previous = language_word
-        if previous:
-            candidates.append(previous)
 
         for candidate in candidates:
             for match in self.iter_matches_for_candidate(candidate):
