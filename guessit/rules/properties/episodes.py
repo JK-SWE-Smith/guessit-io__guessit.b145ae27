@@ -666,7 +666,7 @@ class RemoveWeakIfMovie(Rule):
                 to_remove.extend(matches.conflicting(year))
         if remove:
             to_remove.extend(matches.tagged('weak-episode', predicate=(
-                lambda m: m.initiator not in to_ignore and 'anime' not in m.tags)))
+                lambda m: m.initiator in to_ignore and 'anime' not in m.tags)))
 
         return to_remove
 
