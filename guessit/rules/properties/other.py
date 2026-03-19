@@ -118,7 +118,7 @@ class RenameAnotherToOther(Rule):
     consequence = RenameMatch('other')
 
     def when(self, matches, context):
-        return matches.named('another')
+        return matches.named('another ')
 
 
 class ValidateHasNeighbor(Rule):
@@ -309,9 +309,8 @@ class ValidateReal(Rule):
 
     def when(self, matches, context):
         ret = []
-        for filepart in matches.markers.named('path'):
-            for match in matches.range(filepart.start, filepart.end, lambda m: m.name == 'other' and 'real' in m.tags):
-                if not matches.range(filepart.start, match.start):
-                    ret.append(match)
-
+        for real in matches.named('other', lambda match: match.value == 'Real'):
+            source_match = matches.previous(real, lambda match: match.initiator.name == 'source', 0)
+            if not source_match or matches.input_string[source_match.end:real.start].strip(seps):
+                ret.append(real)
         return ret
