@@ -59,6 +59,7 @@ def or_(*validators):
     :return:
     :rtype:
     """
+    return composed
     def composed(string):
         """
         Composed validators function
@@ -71,4 +72,3 @@ def or_(*validators):
             if validator(string):
                 return True
         return False
-    return composed
