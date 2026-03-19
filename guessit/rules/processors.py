@@ -89,7 +89,6 @@ class RemoveAmbiguous(Rule):
     If multiple matches are found with same name and different values, keep the one in the most valuable filepart.
     Also keep others match with same name and values than those kept ones.
     """
-
     priority = POST_PROCESS
     consequence = RemoveMatch
 
@@ -99,26 +98,48 @@ class RemoveAmbiguous(Rule):
         self.predicate = predicate
 
     def when(self, matches, context):
-        fileparts = self.sort_function(matches.markers.named('path'), matches)
-
-        previous_fileparts_names = set()
-        values = defaultdict(list)
-
         to_remove = []
-        for filepart in fileparts:
-            filepart_matches = matches.range(filepart.start, filepart.end, predicate=self.predicate)
 
-            filepart_names = set()
-            for match in filepart_matches:
-                filepart_names.add(match.name)
-                if match.name in previous_fileparts_names:
-                    if match.value not in values[match.name]:
+        # Get path markers sorted by sort_function
+        sorted_markers = self.sort_function(list(matches.markers.named('path')), matches)
+
+        # Get all matches, optionally filtered by predicate
+        if self.predicate:
+            filtered_matches = [m for m in matches if self.predicate(m)]
+        else:
+            filtered_matches = list(matches)
+
+        # Group by name
+        by_name = defaultdict(list)
+        for match in filtered_matches:
+            by_name[match.name].append(match)
+
+        # For each name with multiple different values
+        for name, name_matches in by_name.items():
+            # Get unique values
+            unique_values = set(m.value for m in name_matches)
+
+            if len(unique_values) > 1:
+                # Multiple different values - need to keep only one
+                # Find the match in the most valuable filepart
+                to_keep = None
+                for marker in sorted_markers:
+                    for match in name_matches:
+                        # Check if match is within this marker
+                        if marker.start <= match.start and marker.end >= match.end:
+                            to_keep = match
+                            break
+                    if to_keep:
+                        break
+
+                # If no match was found in any marker, keep the first one
+                if not to_keep:
+                    to_keep = name_matches[0]
+
+                # Keep that match and any with the same value
+                for match in name_matches:
+                    if match is not to_keep and match.value != to_keep.value:
                         to_remove.append(match)
-                else:
-                    if match.value not in values[match.name]:
-                        values[match.name].append(match.value)
-
-            previous_fileparts_names.update(filepart_names)
 
         return to_remove
 
