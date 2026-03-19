@@ -38,18 +38,10 @@ def groups(config):
         ret = []
         for char in input_string:
             start_type = starting.find(char)
-            if start_type > -1:
-                openings[start_type].append(i)
 
             i += 1
 
             end_type = ending.find(char)
-            if end_type > -1:
-                try:
-                    start_index = openings[end_type].pop()
-                    ret.append((start_index, i))
-                except IndexError:
-                    pass
         return ret
 
     rebulk.functional(mark_groups)
