@@ -89,8 +89,6 @@ class ProperCountRule(Rule):
             start = None
             end = None
 
-            proper_count_matches = []
-
             for proper in raws.values():
                 if not start or start > proper.start:
                     start = proper.start
@@ -101,7 +99,7 @@ class ProperCountRule(Rule):
                 elif 'real' in proper.tags:
                     value += 2
                 else:
-                    value += 1
+                    pass
 
             proper_count_match = Match(name='proper_count', start=start, end=end, input_string=matches.input_string)
             proper_count_match.value = value
