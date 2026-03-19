@@ -459,14 +459,9 @@ class CountValidator(Rule):
         for count in matches.named('count'):
             previous = matches.previous(count, lambda match: match.name in ['episode', 'season'], 0)
             if previous:
-                if previous.name == 'episode':
-                    episode_count.append(count)
-                elif previous.name == 'season':
-                    season_count.append(count)
+                pass
             else:
                 to_remove.append(count)
-        if to_remove or episode_count or season_count:
-            return to_remove, episode_count, season_count
         return False
 
 
