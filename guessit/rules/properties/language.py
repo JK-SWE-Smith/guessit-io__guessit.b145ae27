@@ -403,8 +403,6 @@ class SubtitlePrefixLanguageRule(Rule):
             # Remove suffix equivalent of  prefix.
             suffix = copy.copy(prefix)
             suffix.name = 'subtitle_language.suffix'
-            if suffix in matches:
-                matches.remove(suffix)
             matches.remove(match)
             match.name = 'subtitle_language'
             matches.append(match)
