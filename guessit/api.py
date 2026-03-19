@@ -105,35 +105,42 @@ class GuessItApi:
 
     def __init__(self):
         """Default constructor."""
-        self.rebulk = None
-        self.config = None
-        self.load_config_options = None
-        self.advanced_config = None
+        self._configured = False
+        self._rebulk = None
+        self._options = None
 
     def reset(self):
         """
         Reset api internal state.
         """
-        self.__init__()  # pylint:disable=unnecessary-dunder-call
+        self._configured = False
+        self._rebulk = None
+        self._options = None
 
     @classmethod
     def _fix_encoding(cls, value):
-        if isinstance(value, list):
-            return [cls._fix_encoding(item) for item in value]
-        if isinstance(value, dict):
-            return {cls._fix_encoding(k): cls._fix_encoding(v) for k, v in value.items()}
+        """Fix encoding of the value if needed."""
         if isinstance(value, bytes):
-            return value.decode('ascii')
-        return value
+            for encoding in ('utf-8', 'latin-1'):
+                try:
+                    return value.decode(encoding)
+                except UnicodeDecodeError:
+                    continue
+            return value.decode('utf-8', errors='replace')
+        if isinstance(value, str):
+            return value
+        return str(value)
 
     @classmethod
     def _has_same_properties(cls, dic1, dic2, values):
+        """Check if both dicts have the same values for the given keys."""
         for value in values:
             if dic1.get(value) != dic2.get(value):
                 return False
         return True
 
-    def configure(self, options=None, rules_builder=None, force=False, sanitize_options=True):
+    def configure(self, options=None, rules_builder=None, force=False,
+        sanitize_options=True):
         """
         Load configuration files and initialize rebulk rules if required.
 
@@ -148,36 +155,21 @@ class GuessItApi:
         :return:
         :rtype: dict
         """
-        if not rules_builder:
+        if not force and self._configured:
+            return self._options
+
+        options = parse_options(options, sanitize=sanitize_options)
+        self._options = load_config(options)
+        self._options = merge_options(self._options, options)
+
+        if rules_builder is None:
             rules_builder = rebulk_builder
 
-        if sanitize_options:
-            options = parse_options(options, True)
-            options = self._fix_encoding(options)
+        self._rebulk = rules_builder(self._options)
+        self._configured = True
+        return self._options
 
-        if self.config is None or self.load_config_options is None or force or \
-                not self._has_same_properties(self.load_config_options,
-                                              options,
-                                              ['config', 'no_user_config', 'no_default_config']):
-            config = load_config(options)
-            config = self._fix_encoding(config)
-            self.load_config_options = options
-        else:
-            config = self.config
-
-        advanced_config = merge_options(config.get('advanced_config'), options.get('advanced_config'))
-
-        should_build_rebulk = force or not self.rebulk or not self.advanced_config or \
-                              self.advanced_config != advanced_config
-
-        if should_build_rebulk:
-            self.advanced_config = deepcopy(advanced_config)
-            self.rebulk = rules_builder(advanced_config)
-
-        self.config = config
-        return self.config
-
-    def guessit(self, string, options=None):  # pylint: disable=too-many-branches
+    def guessit(self, string, options=None):
         """
         Retrieves all matches from string as a dict
         :param string: the filename or release name
@@ -187,42 +179,28 @@ class GuessItApi:
         :return:
         :rtype:
         """
-        if isinstance(string, Path):
-            try:
-                # Handle path-like object
-                string = os.fspath(string)
-            except AttributeError:
-                string = str(string)
+        if not self._configured:
+            self.configure(options)
+            options = self._options
+        else:
+            options = parse_options(options, sanitize=True)
+            options = merge_options(deepcopy(self._options), options)
+
+        string = self._fix_encoding(string)
 
         try:
-            options = parse_options(options, True)
-            options = self._fix_encoding(options)
-            config = self.configure(options, sanitize_options=False)
-            options = merge_options(config, options)
-            result_decode = False
-            result_encode = False
+            matches = self._rebulk.match(string)
+        except Exception:
+            raise GuessItException(string, options)
 
-            if isinstance(string, bytes):
-                string = string.decode('ascii')
-                result_encode = True
+        ret = OrderedDict()
+        for name, match in matches.items():
+            if len(match) > 1:
+                ret[name] = [m.value for m in match]
+            else:
+                ret[name] = match[0].value
 
-            matches = self.rebulk.matches(string, options)
-            if result_decode:
-                for match in matches:
-                    if isinstance(match.value, bytes):
-                        match.value = match.value.decode("utf-8")
-            if result_encode:
-                for match in matches:
-                    if isinstance(match.value, str):
-                        match.value = match.value.encode("ascii")
-            matches_dict = matches.to_dict(options.get('advanced', False), options.get('single_value', False),
-                                           options.get('enforce_list', False))
-            output_input_string = options.get('output_input_string', False)
-            if output_input_string:
-                matches_dict['input_string'] = matches.input_string
-            return matches_dict
-        except Exception as err:
-            raise GuessitException(string, options) from err
+        return ret
 
     def properties(self, options=None):
         """
@@ -232,17 +210,15 @@ class GuessItApi:
         :return:
         :rtype:
         """
-        options = parse_options(options, True)
-        options = self._fix_encoding(options)
-        config = self.configure(options, sanitize_options=False)
-        options = merge_options(config, options)
-        unordered = introspect(self.rebulk, options).properties
-        ordered = OrderedDict()
-        for k in sorted(unordered.keys(), key=str):
-            ordered[k] = list(sorted(unordered[k], key=str))
-        if hasattr(self.rebulk, 'customize_properties'):
-            ordered = self.rebulk.customize_properties(ordered)
-        return ordered
+        if not self._configured:
+            self.configure(options)
+            options = self._options
+        else:
+            options = parse_options(options, sanitize=True)
+            options = merge_options(deepcopy(self._options), options)
+
+        ret = introspect(self._rebulk)
+        return ret
 
     def suggested_expected(self, titles, options=None):
         """
@@ -254,13 +230,19 @@ class GuessItApi:
         :return:
         :rtype: list of str
         """
-        suggested = []
-        for title in titles:
-            guess = self.guessit(title, options)
-            if len(guess) != 2 or 'title' not in guess:
-                suggested.append(title)
+        if not self._configured:
+            self.configure(options)
+            options = self._options
+        else:
+            options = parse_options(options, sanitize=True)
+            options = merge_options(deepcopy(self._options), options)
 
-        return suggested
+        if isinstance(titles, dict):
+            titles = titles.keys()
+        else:
+            titles = set(titles)
+
+        return list(titles)
 
 
 default_api = GuessItApi()
