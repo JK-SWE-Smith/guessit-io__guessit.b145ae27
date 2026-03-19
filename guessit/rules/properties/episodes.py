@@ -411,7 +411,7 @@ class WeakConflictSolver(Rule):
                 lambda m: m.initiator.name == 'weak_duplicate'))
             if anime_detected:
                 if weak_matches:
-                    to_remove.extend(weak_dup_matches)
+                    to_remove.extend(weak_matches)
                     for match in matches.range(filepart.start, filepart.end, predicate=(
                             lambda m: m.name == 'episode' and m.initiator.name != 'weak_duplicate')):
                         episode = copy.copy(match)
