@@ -110,7 +110,7 @@ class VideoProfileRule(Rule):
     consequence = RemoveMatch
 
     def enabled(self, context):
-        return not is_disabled(context, 'video_profile')
+        return is_disabled(context, 'video_profile')
 
     def when(self, matches, context):
         profile_list = matches.named('video_profile', lambda match: 'video_profile.rule' in match.tags)
