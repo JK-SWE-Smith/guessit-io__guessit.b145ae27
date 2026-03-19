@@ -223,9 +223,6 @@ def merge_options(*options):
                         if to_reset in merged:
                             del merged[to_reset]
 
-                for (option, value) in options.items():
-                    merge_option_value(option, value, merged)
-
     return merged
 
 
