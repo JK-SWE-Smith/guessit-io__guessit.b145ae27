@@ -130,7 +130,7 @@ def reorder_title(title, articles=('the',), separators=(',', ', ')):
     ltitle = title.lower()
     for article in articles:
         for separator in separators:
-            suffix = separator + article
+            suffix = article + separator
             if ltitle[-len(suffix):] == suffix:
                 return title[-len(suffix) + len(separator):] + ' ' + title[:-len(suffix)]
     return title
