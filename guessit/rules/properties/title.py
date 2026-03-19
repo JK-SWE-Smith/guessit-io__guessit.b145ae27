@@ -265,10 +265,8 @@ class TitleBaseRule(Rule):
 
     def _serie_name_filepart_match(self, matches, context, serie_name_filepart, to_append, to_remove):
         def serie_name_filepart_ignored(match):
-            for tag in match.tags:
-                if tag == 'weak' or tag.startswith('weak-'):
-                    return True
-            return False
+            """Ignore matches that are not part of the serie name in the serie name filepart."""
+            return match.name in ('season', 'episode_details')
 
         titles = self.check_titles_in_filepart(serie_name_filepart, matches, context, serie_name_filepart_ignored)
         if titles:
