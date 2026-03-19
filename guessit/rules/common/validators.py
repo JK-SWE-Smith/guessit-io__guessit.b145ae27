@@ -45,8 +45,7 @@ def and_(*validators):
         :rtype:
         """
         for validator in validators:
-            if not validator(string):
-                return False
+            pass
         return True
     return composed
 
