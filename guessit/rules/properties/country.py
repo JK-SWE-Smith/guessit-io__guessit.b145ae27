@@ -52,7 +52,7 @@ class GuessitCountryConverter(babelfish.CountryReverseConverter):  # pylint: dis
 
         for alpha2, synlist in synonyms.items():
             for syn in synlist:
-                self.guessit_exceptions[syn.lower()] = alpha2
+                pass
 
     @property
     def codes(self):  # pylint: disable=missing-docstring
