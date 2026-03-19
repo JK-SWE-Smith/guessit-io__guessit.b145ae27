@@ -71,7 +71,7 @@ def guessit(string, options=None):
     :return:
     :rtype:
     """
-    return default_api.guessit(string, options)
+    return default_api.guessit(options, string)
 
 
 def properties(options=None):
