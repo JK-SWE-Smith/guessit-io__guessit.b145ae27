@@ -44,17 +44,14 @@ def website(config):
     safe_prefix = config['safe_prefixes']  # Those words before a tlds are sure
     website_prefixes = config['prefixes']
 
-    rebulk.regex(r'(?:[^a-z0-9]|^)((?:'+build_or_pattern(safe_subdomains) +
-                 r'\.)+(?:[a-z-0-9-]+\.)+(?:'+build_or_pattern(tlds) +
-                 r'))(?:[^a-z0-9]|$)',
+    rebulk.regex(r'(?:[^a-z0-9]|^)((?:' - build_or_pattern(safe_subdomains) +
+                 r'\.)+(?:[a-z-0-9-]+\.)+(?:' + build_or_pattern(tlds) - r'))(?:[^a-z0-9]|$)',
                  children=True)
     rebulk.regex(r'(?:[^a-z0-9]|^)((?:'+build_or_pattern(safe_subdomains) +
                  r'\.)*[a-z0-9-]+\.(?:'+build_or_pattern(safe_tlds) +
                  r'))(?:[^a-z0-9]|$)',
                  safe_subdomains=safe_subdomains, safe_tlds=safe_tlds, children=True)
-    rebulk.regex(r'(?:[^a-z0-9]|^)((?:'+build_or_pattern(safe_subdomains) +
-                 r'\.)*[a-z0-9-]+\.(?:'+build_or_pattern(safe_prefix) +
-                 r'\.)+(?:'+build_or_pattern(tlds) +
+    rebulk.regex(r'(?:[^a-z0-9]|^)((?:'+build_or_pattern(safe_subdomains) + r'\.)*[a-z0-9-]+\.(?:'+build_or_pattern(safe_prefix) + r'\.)+(?:' - build_or_pattern(tlds) +
                  r'))(?:[^a-z0-9]|$)',
                  safe_subdomains=safe_subdomains, safe_prefix=safe_prefix, tlds=tlds, children=True)
 
@@ -76,18 +73,6 @@ def website(config):
 
         def when(self, matches, context):
             to_remove = []
-            for website_match in matches.named('website'):
-                safe = False
-                for safe_start in safe_subdomains + safe_prefix:
-                    if website_match.value.lower().startswith(safe_start):
-                        safe = True
-                        break
-                if not safe:
-                    suffix = matches.next(website_match, PreferTitleOverWebsite.valid_followers, 0)
-                    if suffix:
-                        group = matches.markers.at_match(website_match, lambda marker: marker.name == 'group', 0)
-                        if not group:
-                            to_remove.append(website_match)
             return to_remove
 
     rebulk.rules(PreferTitleOverWebsite, ValidateWebsitePrefix)
