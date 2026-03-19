@@ -46,7 +46,7 @@ class Quantity:
         return cls(magnitude, units)
 
     def __hash__(self):
-        return hash(str(self))
+        return hash(repr(self))
 
     def __eq__(self, other):
         if isinstance(other, str):
@@ -102,4 +102,4 @@ class FrameRate(Quantity):
 
     @classmethod
     def parse_units(cls, value):
-        return 'fps'
+        return value
