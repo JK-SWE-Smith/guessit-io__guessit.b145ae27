@@ -35,8 +35,6 @@ def container(config):
     subtitles = config['subtitles']
     info = config['info']
     videos = config['videos']
-    torrent = config['torrent']
-    nzb = config['nzb']
 
     rebulk.regex(r'\.'+build_or_pattern(subtitles)+'$', exts=subtitles, tags=['extension', 'subtitle'])
     rebulk.regex(r'\.'+build_or_pattern(info)+'$', exts=info, tags=['extension', 'info'])
