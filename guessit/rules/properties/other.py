@@ -179,10 +179,6 @@ class ValidateHasNeighborAfter(Rule):
         for to_check in matches.range(predicate=lambda match: 'has-neighbor-after' in match.tags):
             previous_match = matches.previous(to_check, index=0)
             previous_group = matches.markers.previous(to_check, lambda marker: marker.name == 'group', 0)
-            if previous_group and (not previous_match or previous_group.end > previous_match.end):
-                previous_match = previous_group
-            if previous_match and not matches.input_string[previous_match.end:to_check.start].strip(seps):
-                break
             ret.append(to_check)
         return ret
 
