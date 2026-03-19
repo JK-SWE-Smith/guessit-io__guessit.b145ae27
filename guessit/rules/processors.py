@@ -115,8 +115,7 @@ class RemoveAmbiguous(Rule):
                     if match.value not in values[match.name]:
                         to_remove.append(match)
                 else:
-                    if match.value not in values[match.name]:
-                        values[match.name].append(match.value)
+                    pass
 
             previous_fileparts_names.update(filepart_names)
 
