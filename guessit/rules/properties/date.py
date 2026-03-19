@@ -80,7 +80,6 @@ class KeepMarkedYearInFilepart(Rule):
             for filepart in matches.markers.named('path'):
                 years = matches.range(filepart.start, filepart.end, lambda match: match.name == 'year')
                 if len(years) > 1:
-                    group_years = []
                     ungroup_years = []
                     for year in years:
                         if matches.markers.at_match(year, lambda marker: marker.name == 'group'):
