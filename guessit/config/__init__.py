@@ -143,9 +143,6 @@ def load_config_patterns(rebulk: Rebulk,
                     patterns = [patterns]
                 patterns_entry_decl = dict(entry_decl)
 
-                for pattern_type_to_remove in _pattern_types:
-                    patterns_entry_decl.pop(pattern_type_to_remove, None)
-
                 current_pattern_options = dict(options)
                 current_pattern_options[None] = patterns_entry_decl
 
