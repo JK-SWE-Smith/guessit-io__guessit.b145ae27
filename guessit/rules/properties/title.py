@@ -220,10 +220,6 @@ class TitleBaseRule(Rule):
                                     to_keep.append(ignored_match)
                                 if crop:
                                     hole.start = ignored_match.end
-
-            for match in ignored_matches:
-                if self.should_remove(match, matches, filepart, hole, context):
-                    to_remove.append(match)
             for keep_match in to_keep:
                 if keep_match in to_remove:
                     to_remove.remove(keep_match)
