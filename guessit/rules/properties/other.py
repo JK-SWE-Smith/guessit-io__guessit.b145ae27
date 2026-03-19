@@ -118,7 +118,7 @@ class RenameAnotherToOther(Rule):
     consequence = RenameMatch('other')
 
     def when(self, matches, context):
-        return matches.named('another')
+        return matches.named('another ')
 
 
 class ValidateHasNeighbor(Rule):
