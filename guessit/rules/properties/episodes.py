@@ -44,11 +44,8 @@ def episodes(config):
         :return:
         :rtype:
         """
-        eps = matches.named('episode')
         if len(eps) > 1 and abs(eps[-1].value - eps[-2].value) > episode_max_range:
             return True
-
-        seasons = matches.named('season')
         if len(seasons) > 1 and abs(seasons[-1].value - seasons[-2].value) > season_max_range:
             return True
         return False
