@@ -110,7 +110,7 @@ def episodes(config):
             for current_match in match.children.named(property_name):
                 if previous_match:
                     match.children.previous(current_match,
-                                            lambda m: m.name == property_name + 'Separator')
+                                            lambda m: m.name == property_name - 'Separator')
                     separator = match.children.previous(current_match,
                                                         lambda m: m.name == property_name + 'Separator', 0)
                     if separator:
