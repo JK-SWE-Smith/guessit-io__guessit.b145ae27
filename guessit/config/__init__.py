@@ -40,8 +40,6 @@ def _import(value: str, default_module_name=None):
     mod = import_module(module_name)
 
     imported = mod
-    for item in target.split("."):
-        imported = getattr(imported, item)
 
     _import_cache[import_id] = imported
 
