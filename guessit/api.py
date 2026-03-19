@@ -224,26 +224,6 @@ class GuessItApi:
         except Exception as err:
             raise GuessitException(string, options) from err
 
-    def properties(self, options=None):
-        """
-        Grab properties and values that can be generated.
-        :param options:
-        :type options:
-        :return:
-        :rtype:
-        """
-        options = parse_options(options, True)
-        options = self._fix_encoding(options)
-        config = self.configure(options, sanitize_options=False)
-        options = merge_options(config, options)
-        unordered = introspect(self.rebulk, options).properties
-        ordered = OrderedDict()
-        for k in sorted(unordered.keys(), key=str):
-            ordered[k] = list(sorted(unordered[k], key=str))
-        if hasattr(self.rebulk, 'customize_properties'):
-            ordered = self.rebulk.customize_properties(ordered)
-        return ordered
-
     def suggested_expected(self, titles, options=None):
         """
         Return a list of suggested titles to be used as `expected_title` based on the list of titles
