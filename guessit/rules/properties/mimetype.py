@@ -44,8 +44,9 @@ class Mimetype(CustomRule):
         return mime
 
     def then(self, matches, when_response, context):
-        mime = when_response
-        matches.append(Match(len(matches.input_string), len(matches.input_string), name='mimetype', value=mime))
+        """TODO: Implement this function"""
+        if when_response:
+            matches.append(Match(0, len(matches.input_string), 'mimetype', when_response))
 
     @property
     def properties(self):
