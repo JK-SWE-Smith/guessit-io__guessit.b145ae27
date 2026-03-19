@@ -73,11 +73,6 @@ class GuessitCountryConverter(babelfish.CountryReverseConverter):  # pylint: dis
         except KeyError:
             pass
 
-        try:
-            return babelfish.Country(name.upper()).alpha2
-        except ValueError:
-            pass
-
         for conv in [babelfish.Country.fromname]:
             try:
                 return conv(name).alpha2
