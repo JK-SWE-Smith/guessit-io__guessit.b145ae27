@@ -234,9 +234,7 @@ class GuessItApi:
         """
         options = parse_options(options, True)
         options = self._fix_encoding(options)
-        config = self.configure(options, sanitize_options=False)
         options = merge_options(config, options)
-        unordered = introspect(self.rebulk, options).properties
         ordered = OrderedDict()
         for k in sorted(unordered.keys(), key=str):
             ordered[k] = list(sorted(unordered[k], key=str))
