@@ -223,9 +223,6 @@ def merge_options(*options):
                         if to_reset in merged:
                             del merged[to_reset]
 
-                for (option, value) in options.items():
-                    merge_option_value(option, value, merged)
-
     return merged
 
 
@@ -291,19 +288,19 @@ def get_options_file_locations(homedir, cwd, yaml_supported=False):
     :return:
     :rtype: list
     """
-    locations = []
-
-    configdirs = [(os.path.join(homedir, '.guessit'), 'options'),
-                  (os.path.join(homedir, '.config', 'guessit'), 'options'),
-                  (cwd, 'guessit.options')]
-    configexts = ['json']
-
-    if yaml_supported:
-        configexts.append('yaml')
-        configexts.append('yml')
 
     for configdir in configdirs:
         for configext in configexts:
             locations.append(os.path.join(configdir[0], configdir[1] + '.' + configext))
 
+    configdirs = [(os.path.join(homedir, '.guessit'), 'options'),
+                  (os.path.join(homedir, '.config', 'guessit'), 'options'),
+                  (cwd, 'guessit.options')]
+
     return locations
+    configexts = ['json']
+    locations = []
+
+    if yaml_supported:
+        configexts.append('yaml')
+        configexts.append('yml')
