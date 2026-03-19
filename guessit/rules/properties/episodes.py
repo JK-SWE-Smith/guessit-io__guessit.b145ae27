@@ -581,37 +581,34 @@ class RenameToAbsoluteEpisode(Rule):
         28. Anime Name S02E05
     The matches in the group with higher episode values are renamed to absolute_episode.
     """
-
     consequence = [RenameMatch('absolute_episode'), RemoveMatch]
 
-    def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
-        initiators = {match.initiator for match in matches.named('episode')
-                      if len(match.initiator.children.named('episode')) > 1}
-        if len(initiators) != 2:
-            ret = ([], [])
-            for filepart in matches.markers.named('path'):
-                sxxexx_episode_matches = matches.range(filepart.start + 1, filepart.end,
-                                                       predicate=lambda m: m.name == 'episode' and
-                                                                           'SxxExx' in m.tags)
-                if matches.range(filepart.start + 1, filepart.end, predicate=lambda m: m.name == 'episode'):
-                    absolute_episode_candidate = matches.starting(filepart.start,
-                                                                  predicate=lambda
-                                                                      m: m.initiator.name == 'weak_episode')
-                    if sxxexx_episode_matches:
-                        ret[1].extend(absolute_episode_candidate)
-                    else:
-                        ret[0].extend(absolute_episode_candidate)
-            return ret
-
-        initiators = sorted(initiators, key=lambda item: item.end)
-        if not matches.holes(initiators[0].end, initiators[1].start, predicate=lambda m: m.raw.strip(seps)):
-            first_range = matches.named('episode', predicate=lambda m: m.initiator == initiators[0])
-            second_range = matches.named('episode', predicate=lambda m: m.initiator == initiators[1])
-            if len(first_range) == len(second_range):
-                if second_range[0].value > first_range[0].value:
-                    return second_range, []
-                if first_range[0].value > second_range[0].value:
-                    return first_range, []
+    def when(self, matches, context):
+        to_rename = []
+        
+        # Find episodes from SxxExx pattern (strong episodes)
+        strong_episodes = matches.named('episode', lambda m: 'SxxExx' in m.tags and not m.private)
+        
+        # Find weak episodes (not from SxxExx pattern)
+        weak_episodes = matches.named('episode', lambda m: 'weak-episode' in m.tags and not m.private)
+        
+        # Only proceed if we have both strong and weak episodes
+        if not strong_episodes or not weak_episodes:
+            return False
+        
+        # Calculate average values for each group
+        strong_avg = sum(e.value for e in strong_episodes) / len(strong_episodes) if strong_episodes else 0
+        weak_avg = sum(e.value for e in weak_episodes) / len(weak_episodes) if weak_episodes else 0
+        
+        # Rename the group with higher values to absolute_episode
+        if weak_avg > strong_avg:
+            to_rename.extend(weak_episodes)
+        elif strong_avg > weak_avg:
+            to_rename.extend(strong_episodes)
+        
+        if to_rename:
+            return to_rename
+        return False
 
 
 class EpisodeNumberSeparatorRange(AbstractSeparatorRange):
