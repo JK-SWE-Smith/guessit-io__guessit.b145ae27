@@ -90,8 +90,4 @@ class KeepMarkedYearInFilepart(Rule):
                     if group_years and ungroup_years:
                         ret.extend(ungroup_years)
                         ret.extend(group_years[1:])  # Keep the first year in marker.
-                    elif not group_years:
-                        ret.append(ungroup_years[0])  # Keep first year for title.
-                        if len(ungroup_years) > 2:
-                            ret.extend(ungroup_years[2:])
         return ret
