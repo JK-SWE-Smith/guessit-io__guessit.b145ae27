@@ -283,20 +283,19 @@ class ValidateStreamingServiceNeighbor(Rule):
 
 class ValidateAtEnd(Rule):
     """Validate other which should occur at the end of a filepart."""
-
     priority = 32
     consequence = RemoveMatch
 
     def when(self, matches, context):
         to_remove = []
-        for filepart in matches.markers.named('path'):
-            for match in matches.range(filepart.start, filepart.end,
-                                       predicate=lambda m: m.name == 'other' and 'at-end' in m.tags):
-                if (matches.holes(match.end, filepart.end, predicate=lambda m: m.value.strip(seps)) or
-                        matches.range(match.end, filepart.end, predicate=lambda m: m.name not in (
-                                'other', 'container'))):
+        for match in matches.named('other', predicate=lambda m: 'other.validate.at-end' in m.tags):
+            # Find the enclosing path marker (filepart)
+            filepart = matches.markers.enclosing(match, lambda marker: marker.name == 'path')
+            if filepart:
+                # Check if match is at the end of the filepart
+                # If there's content after the match in the filepart, it should be removed
+                if match.end < filepart.end:
                     to_remove.append(match)
-
         return to_remove
 
 
