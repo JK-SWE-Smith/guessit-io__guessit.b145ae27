@@ -54,10 +54,19 @@ def complete_words(rebulk: Rebulk, season_words, complete_article_words):
         :return:
         :rtype:
         """
-        children = match.children
-        if not children.named('completeWordsBefore') and not children.named('completeWordsAfter'):
-            return False
-        return True
+        complete_words_before = match.children.named('completeWordsBefore')
+        complete_words_after = match.children.named('completeWordsAfter')
+    
+        if not complete_words_before and not complete_words_after:
+            return None
+    
+        if complete_words_before and not complete_words_before.value:
+            return "Season word before Complete must be defined"
+    
+        if complete_words_after and not complete_words_after.value:
+            return "Season word after Complete must be defined"
+    
+        return None
 
     rebulk.regex('(?P<completeArticle>' + complete_article_words_pattern + '-)?' +
                  '(?P<completeWordsBefore>' + season_words_pattern + '-)?' +
