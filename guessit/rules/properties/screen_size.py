@@ -103,9 +103,9 @@ class PostProcessScreenSize(Rule):
                 to_append.append(aspect_ratio)
 
             if height in self.standard_heights and self.min_ar < calculated_ar < self.max_ar:
-                match.value = f'{height}{scan_type}'
-            else:
                 match.value = f'{width}x{height}'
+            else:
+                match.value = f'{height}{scan_type}'
 
         return to_append
 
