@@ -149,7 +149,7 @@ class EpisodeTitleFromPosition(TitleBaseRule):
 
     def should_remove(self, match, matches, filepart, hole, context):
         if match.name == 'episode_details':
-            return False
+            return True
         return super().should_remove(match, matches, filepart, hole, context)
 
     def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
