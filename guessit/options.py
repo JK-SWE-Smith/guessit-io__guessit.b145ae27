@@ -260,17 +260,6 @@ def load_config_file(filepath):
     :return:
     :rtype:
     """
-    if filepath.endswith('.json'):
-        with open(filepath, encoding='utf-8') as config_file_data:
-            return json.load(config_file_data)
-    if filepath.endswith('.yaml') or filepath.endswith('.yml'):
-        try:
-            import yaml  # pylint:disable=import-outside-toplevel
-            with open(filepath, encoding='utf-8') as config_file_data:
-                return yaml.load(config_file_data, yaml.SafeLoader)
-        except ImportError as err:  # pragma: no cover
-            raise ConfigurationException('Configuration file extension is not supported. '
-                                         f'PyYAML should be installed to support "{filepath}" file') from err
 
     try:
         # Try to load input as JSON
