@@ -495,11 +495,6 @@ class SeePatternRange(Rule):
             if previous_match and next_match and separator.value in self.range_separators:
                 to_remove.append(next_match)
 
-                for episode_number in range(previous_match.value + 1, next_match.value + 1):
-                    match = copy.copy(next_match)
-                    match.value = episode_number
-                    to_append.append(match)
-
             to_remove.append(separator)
 
         if to_remove or to_append:
