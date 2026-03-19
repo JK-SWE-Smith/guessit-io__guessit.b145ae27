@@ -48,11 +48,10 @@ def country(config, common_words):
 
 class GuessitCountryConverter(babelfish.CountryReverseConverter):  # pylint: disable=missing-docstring
     def __init__(self, synonyms):
-        self.guessit_exceptions = {}
-
-        for alpha2, synlist in synonyms.items():
-            for syn in synlist:
-                self.guessit_exceptions[syn.lower()] = alpha2
+        """TODO: Implement this function"""
+        super(GuessitCountryConverter, self).__init__()
+        self.synonyms = synonyms
+        self.guessit_exceptions = {k.lower(): v for k, v in synonyms.items()}
 
     @property
     def codes(self):  # pylint: disable=missing-docstring
