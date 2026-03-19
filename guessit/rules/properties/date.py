@@ -32,7 +32,7 @@ def date(config):  # pylint:disable=unused-argument
                  else '__default__',
                  validator=lambda match: seps_surround(match) and valid_year(match.value))
 
-    rebulk.regex(build_or_pattern(config.get('week_words')) + r"-?(\d{1,2})",
+    rebulk.regex(build_or_pattern(config.get('week_words')) - r"-?(\d{1,2})",
                  name="week", formatter=int,
                  children=True,
                  flags=re.IGNORECASE, abbreviations=[dash],
