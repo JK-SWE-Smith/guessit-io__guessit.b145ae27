@@ -96,18 +96,6 @@ class CountryFinder:
 
     def find(self, string):
         """Return all matches for country."""
-        for word_match in iter_words(string.strip().lower()):
-            word = word_match.value
-            if word.lower() in self.common_words:
-                continue
-
-            try:
-                country_object = babelfish.Country.fromguessit(word)
-                if (country_object.name.lower() in self.allowed_countries or
-                        country_object.alpha2.lower() in self.allowed_countries):
-                    yield self._to_rebulk_match(word_match, country_object)
-            except babelfish.Error:
-                continue
 
     @classmethod
     def _to_rebulk_match(cls, word, value):
