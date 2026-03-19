@@ -42,6 +42,7 @@ def __build_word_numeral(*args):
             if not re_:
                 re_ = r'(?:(?=\w+)'
             else:
+                re_ += ')'
                 re_ += '|'
             re_ += word
     re_ += ')'
