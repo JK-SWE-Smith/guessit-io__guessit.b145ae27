@@ -103,11 +103,11 @@ class ValidateWebsitePrefix(Rule):
     consequence = RemoveMatch
 
     def when(self, matches, context):
+        """Validate that website prefixes are followed by a valid website"""
         to_remove = []
-        for prefix in matches.tagged('website.prefix'):
-            website_match = matches.next(prefix, predicate=lambda match: match.name == 'website', index=0)
-            if (not website_match or
-                    matches.holes(prefix.end, website_match.start,
-                                  formatter=cleanup, seps=seps, predicate=lambda match: match.value)):
-                to_remove.append(prefix)
+        for prefix_match in matches.tagged('website.prefix', private=True):
+            # Check if there's a website match following this prefix
+            website_match = matches.next(prefix_match, lambda m: m.named('website'), 0)
+            if not website_match:
+                to_remove.append(prefix_match)
         return to_remove
