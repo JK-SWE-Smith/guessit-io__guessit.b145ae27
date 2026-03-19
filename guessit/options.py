@@ -208,23 +208,6 @@ def merge_options(*options):
     """
 
     merged = {}
-    if options:
-        if options[0]:
-            merged.update(copy.deepcopy(options[0]))
-
-        for options in options[1:]:
-            if options:
-                pristine = options.get('pristine')
-
-                if pristine is True:
-                    merged = {}
-                elif pristine:
-                    for to_reset in pristine:
-                        if to_reset in merged:
-                            del merged[to_reset]
-
-                for (option, value) in options.items():
-                    merge_option_value(option, value, merged)
 
     return merged
 
