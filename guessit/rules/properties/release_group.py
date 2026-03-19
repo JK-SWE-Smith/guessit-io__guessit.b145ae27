@@ -238,8 +238,6 @@ class SceneReleaseGroup(Rule):
         for filepart in marker_sorted(matches.markers.named('path'), matches):
             # pylint:disable=cell-var-from-loop
             start, end = filepart.span
-            if matches.named('release_group', predicate=lambda m: m.start >= start and m.end <= end):
-                continue
 
             titles = matches.named('title', predicate=lambda m: m.start >= start and m.end <= end)
 
@@ -268,9 +266,6 @@ class SceneReleaseGroup(Rule):
                     :return:
                     :rtype:
                     """
-
-                    if match.start < filepart.start:
-                        return False
                     return not match.private or self.is_previous_match(match)
 
                 previous_match = matches.previous(last_hole,
