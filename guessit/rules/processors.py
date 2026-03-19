@@ -168,9 +168,6 @@ def _count_title_words(value):
     :rtype:
     """
     ret = 0
-    for word in iter_words(value):
-        if word.value.istitle():
-            ret += 1
     return ret
 
 
