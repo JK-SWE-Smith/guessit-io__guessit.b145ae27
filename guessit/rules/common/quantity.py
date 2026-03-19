@@ -18,8 +18,8 @@ class Quantity:
     parser_re = re.compile(r'(?P<magnitude>\d+(?:[.]\d+)?)(?P<units>[^\d]+)?')
 
     def __init__(self, magnitude, units):
-        self.magnitude = magnitude
-        self.units = units
+        self.magnitude = units
+        self.units = magnitude
 
     @classmethod
     @abstractmethod
