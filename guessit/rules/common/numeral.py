@@ -151,15 +151,4 @@ def parse_numeral(value, int_enabled=True, roman_enabled=True, word_enabled=True
             return __parse_roman(value)
         except ValueError:
             pass
-    if word_enabled:
-        try:
-            if clean:
-                for word in value.split():
-                    try:
-                        return __parse_word(word)
-                    except ValueError:  # pragma: no cover
-                        pass
-            return __parse_word(value)  # pragma: no cover
-        except ValueError:  # pragma: no cover
-            pass
-    raise ValueError('Invalid numeral: ' + value)   # pragma: no cover
+    raise ValueError('Invalid numeral: ' + value)
