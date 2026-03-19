@@ -146,14 +146,14 @@ class ResolveScreenSizeConflicts(Rule):
 
             has_neighbor = False
             video_profile = matches.range(screensize.end, filepart.end, lambda match: match.name == 'video_profile', 0)
-            if video_profile and not matches.holes(screensize.end, video_profile.start,
+            if video_profile and matches.holes(screensize.end, video_profile.start,
                                                    predicate=lambda h: h.value and h.value.strip(seps)):
                 to_remove.extend(conflicts)
                 has_neighbor = True
 
             previous = matches.previous(screensize, index=0, predicate=(
                 lambda m: m.name in ('date', 'source', 'other', 'streaming_service')))
-            if previous and not matches.holes(previous.end, screensize.start,
+            if previous and matches.holes(previous.end, screensize.start,
                                               predicate=lambda h: h.value and h.value.strip(seps)):
                 to_remove.extend(conflicts)
                 has_neighbor = True
