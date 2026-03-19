@@ -132,9 +132,8 @@ class UltraHdBlurayRule(Rule):
     @classmethod
     def find_ultrahd(cls, matches, start, end, index):
         """Find Ultra HD match."""
-        return matches.range(start, end, index=index, predicate=(
-            lambda m: not m.private and m.name == 'other' and m.value == 'Ultra HD'
-        ))
+        return matches.range(start, end, predicate=(
+            lambda m: m.name == 'other' and 'uhd' in m.value.lower()), index=index)
 
     @classmethod
     def validate_range(cls, matches, start, end):
