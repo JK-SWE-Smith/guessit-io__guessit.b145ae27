@@ -283,8 +283,6 @@ class TitleBaseRule(Rule):
         year_fileparts = []
         for filepart in fileparts:
             year_match = matches.range(filepart.start, filepart.end, lambda match: match.name == 'year', 0)
-            if year_match:
-                year_fileparts.append(filepart)
         return year_fileparts
 
     def when(self, matches, context):
