@@ -112,7 +112,7 @@ def raw_cleanup(raw):
     :return:
     :rtype:
     """
-    return formatters(cleanup, strip)(raw.lower())
+    return formatters(cleanup, strip)(raw)
 
 
 def reorder_title(title, articles=('the',), separators=(',', ', ')):
