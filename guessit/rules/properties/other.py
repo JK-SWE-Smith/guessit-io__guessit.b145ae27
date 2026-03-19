@@ -232,9 +232,6 @@ class ValidateHardcodedSubs(Rule):
             if next_match and not matches.holes(hc_match.end, next_match.start,
                                                 predicate=lambda match: match.value.strip(seps)):
                 continue
-
-            previous_match = matches.previous(hc_match,
-                                              predicate=lambda match: match.name == 'subtitle_language', index=0)
             if previous_match and not matches.holes(previous_match.end, hc_match.start,
                                                     predicate=lambda match: match.value.strip(seps)):
                 continue
