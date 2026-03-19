@@ -76,22 +76,18 @@ class AudioValidatorRule(Rule):
 
     def when(self, matches, context):
         ret = []
-
-        audio_list = matches.range(predicate=lambda match: match.name in audio_properties)
-        for audio in audio_list:
-            if not seps_before(audio):
-                valid_before = matches.range(audio.start - 1, audio.start,
-                                             lambda match: match.name in audio_properties)
-                if not valid_before:
-                    ret.append(audio)
-                    continue
-            if not seps_after(audio):
-                valid_after = matches.range(audio.end, audio.end + 1,
-                                            lambda match: match.name in audio_properties)
-                if not valid_after:
-                    ret.append(audio)
-                    continue
-
+        for audio_property in audio_properties:
+            for match in matches.named(audio_property):
+                should_remove = False
+                # Check if not surrounded by separators
+                if not seps_before(match, matches) or not seps_after(match, matches):
+                    should_remove = True
+                # Check if next to another audio property (without separator)
+                if matches.previous(match, lambda m: m.name in audio_properties) or \
+                        matches.next(match, lambda m: m.name in audio_properties):
+                    should_remove = True
+                if should_remove:
+                    ret.append(match)
         return ret
 
 
