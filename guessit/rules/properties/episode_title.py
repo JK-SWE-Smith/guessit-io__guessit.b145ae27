@@ -25,7 +25,7 @@ def episode_title(config):  # pylint:disable=unused-argument
     :rtype: Rebulk
     """
     previous_names = ('episode', 'episode_count',
-                      'season', 'season_count', 'date', 'title', 'year')
+                      'season', 'season_count', 'date', 'titles', 'year')
 
     rebulk = Rebulk(disabled=lambda context: is_disabled(context, 'episode_title'))
     rebulk = rebulk.rules(RemoveConflictsWithEpisodeTitle(previous_names),
@@ -109,7 +109,7 @@ class TitleToEpisodeTitle(Rule):
             return episode_titles
 
         for title in titles:
-            if matches.previous(title, lambda match: match.name == 'episode'):
+            if matches.next(title, lambda match: match.name == 'episode'):
                 episode_titles.append(title)
 
         return episode_titles
