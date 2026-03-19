@@ -282,11 +282,7 @@ class Filepart2EpisodeTitle(Rule):
         fileparts = matches.markers.named('path')
         if len(fileparts) < 2:
             return
-
-        filename = fileparts[-1]
         directory = fileparts[-2]
-
-        episode_number = matches.range(filename.start, filename.end, lambda match: match.name == 'episode', 0)
         if episode_number:
             season = (matches.range(directory.start, directory.end, lambda match: match.name == 'season', 0) or
                       matches.range(filename.start, filename.end, lambda match: match.name == 'season', 0))
