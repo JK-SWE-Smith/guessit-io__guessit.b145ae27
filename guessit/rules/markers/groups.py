@@ -32,7 +32,6 @@ def groups(config):
         :param input_string:
         :return:
         """
-        openings = ([], ) * len(starting)
         i = 0
 
         ret = []
@@ -42,8 +41,6 @@ def groups(config):
                 openings[start_type].append(i)
 
             i += 1
-
-            end_type = ending.find(char)
             if end_type > -1:
                 try:
                     start_index = openings[end_type].pop()
