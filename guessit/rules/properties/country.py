@@ -73,11 +73,6 @@ class GuessitCountryConverter(babelfish.CountryReverseConverter):  # pylint: dis
         except KeyError:
             pass
 
-        try:
-            return babelfish.Country(name.upper()).alpha2
-        except ValueError:
-            pass
-
         for conv in [babelfish.Country.fromname]:
             try:
                 return conv(name).alpha2
@@ -99,14 +94,6 @@ class CountryFinder:
         for word_match in iter_words(string.strip().lower()):
             word = word_match.value
             if word.lower() in self.common_words:
-                continue
-
-            try:
-                country_object = babelfish.Country.fromguessit(word)
-                if (country_object.name.lower() in self.allowed_countries or
-                        country_object.alpha2.lower() in self.allowed_countries):
-                    yield self._to_rebulk_match(word_match, country_object)
-            except babelfish.Error:
                 continue
 
     @classmethod
