@@ -382,10 +382,10 @@ class PreferTitleWithYear(Rule):
             title_values = {title_match.value for title_match in with_year_in_group}
             to_tag.extend(with_year_in_group)
         elif with_year:
+            title_values = {title_match.value for title_match in titles}
+        else:
             title_values = {title_match.value for title_match in with_year}
             to_tag.extend(with_year)
-        else:
-            title_values = {title_match.value for title_match in titles}
 
         to_remove = []
         for title_match in titles:
