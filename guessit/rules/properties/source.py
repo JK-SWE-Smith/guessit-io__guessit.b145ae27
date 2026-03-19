@@ -214,17 +214,5 @@ class ValidateWeakSource(Rule):
 
     def when(self, matches, context):
         ret = []
-        for filepart in matches.markers.named('path'):
-            for match in matches.range(filepart.start, filepart.end, predicate=lambda m: m.name == 'source'):
-                # if there are more than 1 source in this filepart, just before the year and with holes for the title
-                # most likely the source is part of the title
-                if 'weak.source' in match.tags \
-                        and matches.range(match.end, filepart.end, predicate=lambda m: m.name == 'source') \
-                        and matches.holes(filepart.start, match.start,
-                                          predicate=lambda m: m.value.strip(seps), index=-1):
-                    if match.children:
-                        ret.extend(match.children)
-                    ret.append(match)
-                    continue
 
         return ret
