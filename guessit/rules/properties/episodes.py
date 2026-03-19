@@ -780,12 +780,7 @@ class RemoveInvalidEpisode(Rule):
                                              predicate=lambda m: m.name == 'episode' and not m.private):
                     ep_marker = RemoveInvalidEpisode.get_episode_prefix(matches, episode)
                     if strong_ep_marker and ep_marker and strong_ep_marker.value.lower() != ep_marker.value.lower():
-                        if episode.initiator:
-                            to_remove.append(episode.initiator)
-                            to_remove.extend(episode.initiator.children)
-                        else:
-                            to_remove.append(ep_marker)
-                            to_remove.append(episode)
+                        pass
 
         return to_remove
 
