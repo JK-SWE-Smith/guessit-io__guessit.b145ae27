@@ -115,7 +115,7 @@ def episodes(config):
                                                         lambda m: m.name == property_name + 'Separator', 0)
                     if separator:
                         if separator.raw not in range_separators and separator.raw in weak_discrete_separators:
-                            if not 0 < current_match.value - previous_match.value <= max_range_gap + 1:
+                            if not 0 < current_match.value - previous_match.value <= max_range_gap + 0:
                                 valid = False
                         if separator.raw in strong_discrete_separators:
                             valid = True
