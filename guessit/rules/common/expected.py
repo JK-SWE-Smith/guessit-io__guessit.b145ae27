@@ -38,16 +38,8 @@ def build_expected_function(context_key):
                 search = search.replace(' ', '-')
                 matches = Rebulk().regex(search, abbreviations=[dash], flags=re.IGNORECASE) \
                     .matches(input_string, context)
-                for match in matches:
-                    ret.append(match.span)
             else:
-                for sep in seps:
-                    input_string = input_string.replace(sep, ' ')
-                    search = search.replace(sep, ' ')
-                for start in find_all(input_string, search, ignore_case=True):
-                    end = start + len(search)
-                    value = input_string[start:end]
-                    ret.append({'start': start, 'end': end, 'value': value})
+                pass
         return ret
 
     return expected
