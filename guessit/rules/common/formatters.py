@@ -127,10 +127,27 @@ def reorder_title(title, articles=('the',), separators=(',', ', ')):
     :return:
     :rtype:
     """
-    ltitle = title.lower()
+    if not title:
+        return title
+    
+    title_lower = title.lower()
+    
     for article in articles:
-        for separator in separators:
-            suffix = separator + article
-            if ltitle[-len(suffix):] == suffix:
-                return title[-len(suffix) + len(separator):] + ' ' + title[:-len(suffix)]
+        # Check if title starts with the article
+        if title_lower.startswith(article):
+            # Check for each separator after the article
+            for sep in separators:
+                # The article followed by separator
+                article_with_sep = article + sep
+                if title_lower.startswith(article_with_sep):
+                    # Found article with separator, reorder
+                    rest_of_title = title[len(article_with_sep):].strip()
+                    # Return reordered title: "rest, article"
+                    if rest_of_title:
+                        return rest_of_title + sep + article
+                    else:
+                        # No rest of title, just return original
+                        return title
+    
+    # No article found at the beginning, return original title
     return title
