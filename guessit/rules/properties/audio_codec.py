@@ -104,33 +104,23 @@ class AudioProfileRule(Rule):
     consequence = RemoveMatch
 
     def __init__(self, codec):
-        super().__init__()
+        """TODO: Implement this function"""
         self.codec = codec
+        super().__init__()
 
     def enabled(self, context):
+        """TODO: Implement this function"""
         return not is_disabled(context, 'audio_profile')
 
     def when(self, matches, context):
-        profile_list = matches.named('audio_profile',
-                                     lambda match: 'audio_profile.rule' in match.tags and
-                                                   self.codec in match.tags)
+        """TODO: Implement this function"""
         ret = []
-        for profile in profile_list:
-            codec = matches.at_span(profile.span,
-                                    lambda match: match.name == 'audio_codec' and
-                                                  match.value == self.codec, 0)
-            if not codec:
-                codec = matches.previous(profile,
-                                         lambda match: match.name == 'audio_codec' and
-                                                       match.value == self.codec)
-            if not codec:
-                codec = matches.next(profile,
-                                     lambda match: match.name == 'audio_codec' and
-                                                   match.value == self.codec)
-            if not codec:
-                ret.append(profile)
-            if codec:
-                ret.extend(matches.conflicting(profile))
+        audio_profiles = matches.named('audio_profile')
+        for audio_profile in audio_profiles:
+            # Check if the audio profile matches the codec
+            # The profile should start with or be equal to the codec
+            if not audio_profile.value.upper().startswith(self.codec.upper()):
+                ret.append(audio_profile)
         return ret
 
 
@@ -199,11 +189,10 @@ class AudioChannelsValidatorRule(Rule):
 
     def when(self, matches, context):
         ret = []
-
-        for audio_channel in matches.tagged('weak-audio_channels'):
-            valid_before = matches.range(audio_channel.start - 1, audio_channel.start,
-                                         lambda match: match.name == 'audio_codec')
-            if not valid_before:
-                ret.append(audio_channel)
-
+        audio_channels_list = matches.named('audio_channels')
+        for audio_channels in audio_channels_list:
+            codec = matches.previous(audio_channels,
+                                     lambda match: match.name == 'audio_codec')
+            if not codec:
+                ret.append(audio_channels)
         return ret
