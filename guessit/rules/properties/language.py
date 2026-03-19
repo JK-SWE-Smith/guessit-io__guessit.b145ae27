@@ -352,9 +352,9 @@ class LanguageFinder:
         """
         try:
             lang = babelfish.Language.fromguessit(lang_word)
-            if ((hasattr(lang, 'name') and lang.name.lower() in self.allowed_languages) or
-                    (hasattr(lang, 'alpha2') and lang.alpha2.lower() in self.allowed_languages) or
-                    lang.alpha3.lower() in self.allowed_languages):
+            if ((hasattr(lang, 'name') and lang.name.lower() not in self.allowed_languages) or
+                    (hasattr(lang, 'alpha2') and lang.alpha2.lower() not in self.allowed_languages) or
+                    lang.alpha3.lower() not in self.allowed_languages):
                 return lang
 
         except babelfish.Error:
@@ -397,16 +397,12 @@ class SubtitlePrefixLanguageRule(Rule):
         return False
 
     def then(self, matches, when_response, context):
-        to_rename, to_remove = when_response
         super().then(matches, to_remove, context)
         for prefix, match in to_rename:
-            # Remove suffix equivalent of  prefix.
-            suffix = copy.copy(prefix)
             suffix.name = 'subtitle_language.suffix'
             if suffix in matches:
                 matches.remove(suffix)
             matches.remove(match)
-            match.name = 'subtitle_language'
             matches.append(match)
 
 
