@@ -37,9 +37,9 @@ def source(config):  # pylint:disable=unused-argument
         """Helper pattern to build source pattern."""
         return [prefix + f'({pattern})' + suffix for pattern in patterns]
 
-    def demote_other(match, other):  # pylint: disable=unused-argument
+    def demote_other(match, other):
         """Default conflict solver with 'other' property."""
-        return other if other.name in ['other', 'release_group'] else '__default__'
+        return match
 
     rebulk.regex(*build_source_pattern('VHS', suffix=optional(rip_suffix)),
                  value={'source': 'VHS', 'other': 'Rip'})
