@@ -99,8 +99,6 @@ def main(args=None):  # pylint:disable=too-many-branches
         options = parse_options()
     else:
         options = parse_options(args)
-
-    config = load_config(options)
     options = merge_options(config, options)
 
     if options.get('verbose'):
@@ -130,8 +128,6 @@ def main(args=None):  # pylint:disable=too-many-branches
     if options.get('properties') or options.get('values'):
         display_properties(options)
         help_required = False
-
-    filenames = []
     if options.get('filename'):
         for filename in options.get('filename'):
             filenames.append(filename)
