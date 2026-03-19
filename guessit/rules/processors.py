@@ -128,12 +128,46 @@ class RemoveLessSpecificSeasonEpisode(RemoveAmbiguous):
     If multiple season/episodes matches are found with different values,
     keep the one tagged as 'SxxExx' or in the rightmost filepart.
     """
+
     def __init__(self, name):
-        super().__init__(
-            sort_function=(lambda markers, matches:
-                           marker_sorted(list(reversed(markers)), matches,
-                                         lambda match: match.name == name and 'SxxExx' in match.tags)),
-            predicate=lambda match: match.name == name)
+        super().__init__(sort_function=marker_sorted, predicate=lambda m: m.name == name)
+        self.name = name
+
+    def when(self, matches, context):
+        # Get all matches with the given name
+        name_matches = matches.named(self.name)
+        if not name_matches:
+            return []
+
+        # Get unique values
+        unique_values = set(m.value for m in name_matches)
+        if len(unique_values) <= 1:
+            return []
+
+        # Check if any are tagged as 'SxxExx'
+        sxxexx_matches = [m for m in name_matches if 'SxxExx' in m.tags]
+        if sxxexx_matches:
+            # Keep only SxxExx matches, remove others
+            to_remove = [m for m in name_matches if m not in sxxexx_matches]
+            return to_remove
+
+        # Otherwise, keep the one in the rightmost filepart
+        fileparts = marker_sorted(matches.markers.named('path'), matches)
+        if not fileparts:
+            return []
+
+        rightmost_filepart = fileparts[-1]
+        rightmost_match = None
+        for match in name_matches:
+            if match.start >= rightmost_filepart.start and match.end <= rightmost_filepart.end:
+                rightmost_match = match
+                break
+
+        if rightmost_match:
+            to_remove = [m for m in name_matches if m is not rightmost_match]
+            return to_remove
+
+        return []
 
 
 def _preferred_string(value1, value2):  # pylint:disable=too-many-return-statements
