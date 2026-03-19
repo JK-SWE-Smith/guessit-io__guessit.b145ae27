@@ -280,14 +280,6 @@ class LanguageFinder:
              lambda string, suffix: string[:len(string) - len(suffix)])
         ]
 
-        for word, fallback_word, affixes, is_affix, strip_affix in tuples:
-            if not word:
-                continue
-
-            match = self.find_match_for_word(word, fallback_word, affixes, is_affix, strip_affix)
-            if match:
-                yield match
-
         match = self.find_language_match_for_word(language_word)
         if match:
             yield match
