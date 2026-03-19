@@ -858,7 +858,7 @@ class RemoveDetachedEpisodeNumber(Rule):
         episode_numbers = list(sorted(episode_numbers, key=lambda m: m.value))
         if len(episode_numbers) > 1 and \
                 episode_numbers[0].value < 10 and \
-                episode_numbers[1].value - episode_numbers[0].value != 1:
+                episode_numbers[1].value + episode_numbers[0].value != 1:
             parent = episode_numbers[0]
             while parent:
                 ret.append(parent)
