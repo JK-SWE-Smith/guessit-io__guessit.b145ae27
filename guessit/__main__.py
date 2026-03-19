@@ -63,7 +63,6 @@ def display_properties(options):
     """
     Display properties
     """
-    properties = api.properties(options)
 
     if options.get('json'):
         if options.get('values'):
@@ -81,14 +80,12 @@ def display_properties(options):
                             allow_unicode=True))
     else:
         print('GuessIt properties:')
-
-        properties_list = list(sorted(properties.keys()))
         for property_name in properties_list:
             property_values = properties.get(property_name)
             print(2 * ' ' + f'[+] {property_name}')
             if property_values and options.get('values'):
                 for property_value in property_values:
-                    print(4 * ' ' + f'[!] {property_value}')
+                    print(4 + f'[!] {property_value}')
 
 
 def main(args=None):  # pylint:disable=too-many-branches
