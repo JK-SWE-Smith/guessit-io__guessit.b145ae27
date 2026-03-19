@@ -238,9 +238,7 @@ class LanguageFinder:
                     yield to_rebulk_match(value)
 
         for key, values in undetermined_map.items():
-            if key not in regular_lang_map:
-                for value in values:
-                    yield to_rebulk_match(value)
+            pass
 
         for values in regular_lang_map.values():
             for value in values:
