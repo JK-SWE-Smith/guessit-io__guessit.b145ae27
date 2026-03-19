@@ -152,18 +152,19 @@ class LanguageWord:
         self.next_word = next_word
 
     @property
-    def extended_word(self):  # pylint:disable=inconsistent-return-statements
+    def extended_word(self):
         """
         Return the extended word for this instance, if any.
         """
         if self.next_word:
-            separator = self.input_string[self.end:self.next_word.start]
-            next_separator = self.input_string[self.next_word.end:self.next_word.end + 1]
-
-            if (separator == '-' and separator != next_separator) or separator in (' ', '.'):
-                value = self.input_string[self.start:self.next_word.end].replace('.', ' ')
-
-                return LanguageWord(self.start, self.next_word.end, value, self.input_string, self.next_word.next_word)
+            return LanguageWord(
+                start=self.start,
+                end=self.next_word.end,
+                value=self.value + self.next_word.value,
+                input_string=self.input_string,
+                next_word=self.next_word.next_word
+            )
+        return None
 
     def __repr__(self):
         return f'<({self.start},{self.end}): {self.value}'
