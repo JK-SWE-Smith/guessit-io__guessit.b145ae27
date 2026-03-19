@@ -451,23 +451,37 @@ class SubtitleExtensionRule(Rule):
     Since it's a strong match, it also removes any conflicting source with it.
     """
     consequence = [RemoveMatch, RenameMatch('subtitle_language')]
-
     properties = {'subtitle_language': [None]}
 
     def enabled(self, context):
         return not is_disabled(context, 'subtitle_language')
 
-    def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
-        subtitle_extension = matches.named('container',
-                                           lambda match: 'extension' in match.tags and 'subtitle' in match.tags,
-                                           0)
-        if subtitle_extension:
-            subtitle_lang = matches.previous(subtitle_extension, lambda match: match.name == 'language', 0)
-            if subtitle_lang:
-                for weak in matches.named('subtitle_language', predicate=lambda m: 'weak-language' in m.tags):
-                    weak.private = True
+    def when(self, matches, context):
+        to_rename = []
+        to_remove = []
+        
+        for lang in matches.named('language'):
+            # Check if there's a subtitle extension after the language
+            subtitle_ext = matches.next(lang, lambda match: match.name == 'subtitle', 0)
+            if subtitle_ext:
+                to_rename.append(lang)
+                # Remove any conflicting matches
+                to_remove.extend(matches.conflicting(lang))
+                # Also remove the subtitle extension itself as it's now part of subtitle_language
+                if subtitle_ext in to_remove:
+                    to_remove.remove(subtitle_ext)
+        
+        if to_rename or to_remove:
+            return to_rename, to_remove
+        return False
 
-                return matches.conflicting(subtitle_lang, lambda m: m.name == 'source'), subtitle_lang
+    def then(self, matches, when_response, context):
+        to_rename, to_remove = when_response
+        super().then(matches, to_remove, context)
+        for match in to_rename:
+            matches.remove(match)
+            match.name = 'subtitle_language'
+            matches.append(match)
 
 
 class RemoveLanguage(Rule):
