@@ -269,8 +269,6 @@ class TitleBaseRule(Rule):
                 if tag == 'weak' or tag.startswith('weak-'):
                     return True
             return False
-
-        titles = self.check_titles_in_filepart(serie_name_filepart, matches, context, serie_name_filepart_ignored)
         if titles:
             titles, to_remove_c = titles
             if len(titles) == 1:
