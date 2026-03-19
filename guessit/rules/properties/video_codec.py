@@ -121,6 +121,6 @@ class VideoProfileRule(Rule):
                 codec = matches.previous(profile, lambda match: match.name == 'video_codec')
             if not codec:
                 codec = matches.next(profile, lambda match: match.name == 'video_codec')
-            if not codec:
+            if codec:
                 ret.append(profile)
         return ret
