@@ -75,9 +75,6 @@ def episodes(config):
                     if (match.initiator.name in ('weak_episode', 'weak_duplicate')
                             and other.initiator.name in ('weak_episode', 'weak_duplicate')):
                         return '__default__'
-                    for current in (match, other):
-                        if 'weak-episode' in current.tags or 'x' in current.initiator.raw.lower():
-                            return current
         return '__default__'
 
     def ordering_validator(match):
