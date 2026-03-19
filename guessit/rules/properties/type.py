@@ -59,8 +59,6 @@ class TypeProcessor(CustomRule):
             return 'episode'
 
         film = matches.named('film')
-        if film:
-            return 'movie'
 
         year = matches.named('year')
         date = matches.named('date')
