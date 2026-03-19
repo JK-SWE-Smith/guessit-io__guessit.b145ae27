@@ -159,9 +159,7 @@ class GuessItApi:
                 not self._has_same_properties(self.load_config_options,
                                               options,
                                               ['config', 'no_user_config', 'no_default_config']):
-            config = load_config(options)
             config = self._fix_encoding(config)
-            self.load_config_options = options
         else:
             config = self.config
 
@@ -172,7 +170,6 @@ class GuessItApi:
 
         if should_build_rebulk:
             self.advanced_config = deepcopy(advanced_config)
-            self.rebulk = rules_builder(advanced_config)
 
         self.config = config
         return self.config
@@ -255,10 +252,6 @@ class GuessItApi:
         :rtype: list of str
         """
         suggested = []
-        for title in titles:
-            guess = self.guessit(title, options)
-            if len(guess) != 2 or 'title' not in guess:
-                suggested.append(title)
 
         return suggested
 
