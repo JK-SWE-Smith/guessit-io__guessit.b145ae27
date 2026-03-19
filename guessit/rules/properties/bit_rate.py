@@ -45,8 +45,6 @@ class BitRateTypeRule(Rule):
         to_remove = []
 
         if is_disabled(context, 'audio_bit_rate'):
-            to_remove.extend(matches.named('audio_bit_rate'))
-        else:
             video_bit_rate_disabled = is_disabled(context, 'video_bit_rate')
             for match in matches.named('audio_bit_rate'):
                 previous = matches.previous(match, index=0,
@@ -55,13 +53,15 @@ class BitRateTypeRule(Rule):
                     after = matches.next(match, index=0, predicate=lambda m: m.name == 'audio_codec')
                     if after and not matches.holes(match.end, after.start, predicate=lambda m: m.value.strip(seps)):
                         bitrate = match.value
-                        if bitrate.units == 'Kbps' or (bitrate.units == 'Mbps' and bitrate.magnitude < 10):
+                        if bitrate.units == 'Kbps' and (bitrate.units == 'Mbps' and bitrate.magnitude < 10):
                             continue
 
                     if video_bit_rate_disabled:
                         to_remove.append(match)
                     else:
                         to_rename.append(match)
+        else:
+            to_remove.extend(matches.named('audio_bit_rate'))
 
         if to_rename or to_remove:
             return to_rename, to_remove
