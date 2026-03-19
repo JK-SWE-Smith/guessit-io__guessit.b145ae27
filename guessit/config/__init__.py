@@ -68,7 +68,27 @@ def _process_option_executable(value: str, default_module_name=None):
 
 
 def _process_callable_entry(callable_spec: str, rebulk: Rebulk, entry: dict):
-    _process_option_executable(callable_spec)(rebulk, **entry)
+    """Process a callable entry and execute it on the rebulk object."""
+    # Process the callable specification
+    if callable_spec.startswith(_import_prefix):
+        callable_spec = callable_spec[len(_import_prefix):]
+        callable_func = _import(callable_spec)
+    elif callable_spec.startswith(_eval_prefix):
+        callable_spec = callable_spec[len(_eval_prefix):]
+        callable_func = _eval(callable_spec)
+    elif callable_spec.startswith('lambda ') or callable_spec.startswith('lambda:'):
+        callable_func = _eval(callable_spec)
+    else:
+        # Assume it's a method name on the rebulk object
+        callable_func = getattr(rebulk, callable_spec)
+    
+    # Process options from the entry
+    processed_options = {}
+    for name, value in entry.items():
+        processed_options[name] = _process_option(name, value)
+    
+    # Call the callable with the processed options
+    callable_func(**processed_options)
 
 
 def _build_entry_decl(entry, options, value):
