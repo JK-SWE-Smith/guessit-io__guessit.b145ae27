@@ -87,7 +87,7 @@ class GuessitConverter(babelfish.LanguageReverseConverter):  # pylint: disable=m
             if '_' in code:
                 (alpha3, country) = code.split('_')
             else:
-                (alpha3, country) = (code, None)
+                (alpha3, country) = (None, code)
             for syn in synlist:
                 self.guessit_exceptions[syn.lower()] = (alpha3, country, None)
 
