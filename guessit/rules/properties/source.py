@@ -37,9 +37,9 @@ def source(config):  # pylint:disable=unused-argument
         """Helper pattern to build source pattern."""
         return [prefix + f'({pattern})' + suffix for pattern in patterns]
 
-    def demote_other(match, other):  # pylint: disable=unused-argument
+    def demote_other(match, other):
         """Default conflict solver with 'other' property."""
-        return other if other.name in ['other', 'release_group'] else '__default__'
+        return match
 
     rebulk.regex(*build_source_pattern('VHS', suffix=optional(rip_suffix)),
                  value={'source': 'VHS', 'other': 'Rip'})
@@ -185,21 +185,17 @@ class ValidateSourcePrefixSuffix(Rule):
         ret = []
         for filepart in matches.markers.named('path'):
             for match in matches.range(filepart.start, filepart.end, predicate=lambda m: m.name == 'source'):
-                match = match.initiator
-                if not seps_before(match) and \
-                        not matches.range(match.start - 1, match.start - 2,
-                                          lambda m: 'source-prefix' in m.tags):
-                    if match.children:
-                        ret.extend(match.children)
-                    ret.append(match)
-                    continue
-                if not seps_after(match) and \
-                        not matches.range(match.end, match.end + 1,
-                                          lambda m: 'source-suffix' in m.tags):
-                    if match.children:
-                        ret.extend(match.children)
-                    ret.append(match)
-                    continue
+                # Check if source has video-codec-prefix tag and validate seps_before
+                if 'video-codec-prefix' in match.tags:
+                    if not seps_before(matches, match):
+                        ret.append(match)
+                        continue
+
+                # Check if source has streaming_service.suffix tag and validate seps_after
+                if 'streaming_service.suffix' in match.tags:
+                    if not seps_after(matches, match):
+                        ret.append(match)
+                        continue
 
         return ret
 
