@@ -167,7 +167,7 @@ class ValidateHasNeighborBefore(Rule):
         return ret
 
 
-class ValidateHasNeighborAfter(Rule):
+class ValidateHasNeighborAfter():
     """
     Validate tag has-neighbor-after that next match exists.
     """
