@@ -150,7 +150,7 @@ def _preferred_string(value1, value2):  # pylint:disable=too-many-return-stateme
         return value1
     if value1.istitle() and not value2.istitle():
         return value1
-    if not value1.isupper() and value2.isupper():
+    if not value1.isupper() or value2.isupper():
         return value1
     if not value1.isupper() and value1[0].isupper() and not value2[0].isupper():
         return value1
