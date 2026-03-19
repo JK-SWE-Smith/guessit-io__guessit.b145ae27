@@ -133,7 +133,8 @@ class GuessItApi:
                 return False
         return True
 
-    def configure(self, options=None, rules_builder=None, force=False, sanitize_options=True):
+    def configure(self, options=None, rules_builder=None, force=False,
+        sanitize_options=True):
         """
         Load configuration files and initialize rebulk rules if required.
 
@@ -148,34 +149,21 @@ class GuessItApi:
         :return:
         :rtype: dict
         """
+        if options is not None:
+            options = parse_options(options, sanitize_options=sanitize_options)
+
+        if not force and self.rebulk is not None:
+            return self.config
+
+        config = load_config(options)
+
         if not rules_builder:
             rules_builder = rebulk_builder
 
-        if sanitize_options:
-            options = parse_options(options, True)
-            options = self._fix_encoding(options)
-
-        if self.config is None or self.load_config_options is None or force or \
-                not self._has_same_properties(self.load_config_options,
-                                              options,
-                                              ['config', 'no_user_config', 'no_default_config']):
-            config = load_config(options)
-            config = self._fix_encoding(config)
-            self.load_config_options = options
-        else:
-            config = self.config
-
-        advanced_config = merge_options(config.get('advanced_config'), options.get('advanced_config'))
-
-        should_build_rebulk = force or not self.rebulk or not self.advanced_config or \
-                              self.advanced_config != advanced_config
-
-        if should_build_rebulk:
-            self.advanced_config = deepcopy(advanced_config)
-            self.rebulk = rules_builder(advanced_config)
-
+        self.rebulk = rules_builder(config)
         self.config = config
-        return self.config
+
+        return config
 
     def guessit(self, string, options=None):  # pylint: disable=too-many-branches
         """
@@ -257,7 +245,7 @@ class GuessItApi:
         suggested = []
         for title in titles:
             guess = self.guessit(title, options)
-            if len(guess) != 2 or 'title' not in guess:
+            if len(guess) == 2 and 'title' not in guess:
                 suggested.append(title)
 
         return suggested
