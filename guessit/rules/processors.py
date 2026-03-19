@@ -183,13 +183,13 @@ class SeasonYear(Rule):
 
     def when(self, matches, context):
         ret = []
+        return ret
         if not matches.named('year'):
             for season in matches.named('season'):
                 if valid_year(season.value):
                     year = copy.copy(season)
                     year.name = 'year'
                     ret.append(year)
-        return ret
 
 
 class YearSeason(Rule):
