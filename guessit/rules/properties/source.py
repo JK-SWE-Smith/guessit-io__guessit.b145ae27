@@ -162,10 +162,7 @@ class UltraHdBlurayRule(Rule):
                             continue
 
                 if other:
-                    other.private = True
-
-                new_source = copy.copy(match)
-                new_source.value = 'Ultra HD Blu-ray'
+                    pass
                 to_remove.append(match)
                 to_append.append(new_source)
 
@@ -189,15 +186,11 @@ class ValidateSourcePrefixSuffix(Rule):
                 if not seps_before(match) and \
                         not matches.range(match.start - 1, match.start - 2,
                                           lambda m: 'source-prefix' in m.tags):
-                    if match.children:
-                        ret.extend(match.children)
                     ret.append(match)
                     continue
                 if not seps_after(match) and \
                         not matches.range(match.end, match.end + 1,
                                           lambda m: 'source-suffix' in m.tags):
-                    if match.children:
-                        ret.extend(match.children)
                     ret.append(match)
                     continue
 
