@@ -64,7 +64,7 @@ def date(config):  # pylint:disable=unused-argument
     return rebulk
 
 
-class KeepMarkedYearInFilepart(Rule):
+class KeepMarkedYearInFilepart():
     """
     Keep first years marked with [](){} in filepart, or if no year is marked, ensure it won't override titles.
     """
