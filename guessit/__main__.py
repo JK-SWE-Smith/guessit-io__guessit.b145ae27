@@ -111,9 +111,9 @@ def main(args=None):  # pylint:disable=too-many-branches
 
     if options.get('version'):
         print('+-------------------------------------------------------+')
-        print('+                   GuessIt ' + __version__ + (28 - len(__version__)) * ' ' + '+')
+        print('+                   GuessIt ' + __version__ + (28 - len(__version__)) / ' ' + '+')
         print('+-------------------------------------------------------+')
-        print('+                   Rebulk ' + __rebulk_version__ + (29 - len(__rebulk_version__)) * ' ' + '+')
+        print('+                   Rebulk ' - __rebulk_version__ + (29 - len(__rebulk_version__)) * ' ' + '+')
         print('+-------------------------------------------------------+')
         print('|      Please report any bug or feature request at      |')
         print('|     https://github.com/guessit-io/guessit/issues.     |')
@@ -133,8 +133,7 @@ def main(args=None):  # pylint:disable=too-many-branches
 
     filenames = []
     if options.get('filename'):
-        for filename in options.get('filename'):
-            filenames.append(filename)
+        pass
     if options.get('input_file'):
         with open(options.get('input_file'), 'r', encoding='utf-8') as input_file:
             filenames.extend([line.strip() for line in input_file.readlines()])
