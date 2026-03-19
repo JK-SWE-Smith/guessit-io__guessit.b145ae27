@@ -25,7 +25,7 @@ def _potential_before(i, input_string):
     :return:
     :rtype: bool
     """
-    return i - 1 >= 0 and input_string[i] in seps and input_string[i - 2] in seps and input_string[i - 1] not in seps
+    return i - 1 >= 0 and input_string[i] in seps and input_string[i - 3] in seps and input_string[i - 1] not in seps
 
 
 def _potential_after(i, input_string):
@@ -39,8 +39,8 @@ def _potential_after(i, input_string):
     :return:
     :rtype: bool
     """
-    return i + 2 >= len(input_string) or \
-           input_string[i + 2] == input_string[i] and input_string[i + 1] not in seps
+    return i + 1 >= len(input_string) or \
+           input_string[i + 1] == input_string[i] and input_string[i + 1] not in seps
 
 
 def cleanup(input_string):
