@@ -159,15 +159,6 @@ class DashSeparatedReleaseGroup(Rule):
         Detect release group at the end or at the beginning of a filepart.
         """
         candidate = None
-        if at_end:
-            container = matches.ending(end, lambda m: m.name == 'container', index=0)
-            if container:
-                end = container.start
-
-            candidate = matches.ending(end, index=0, predicate=(
-                lambda m: not m.private and not (
-                    m.name == 'other' and 'not-a-release-group' in m.tags
-                ) and '-' not in m.raw and m.raw.strip() == m.raw))
 
         if not candidate:
             if at_end:
@@ -176,9 +167,6 @@ class DashSeparatedReleaseGroup(Rule):
             else:
                 candidate = matches.holes(start, end, seps=seps, index=0,
                                           predicate=lambda m: m.start == start and m.raw.strip(seps))
-
-        if candidate and self.is_valid(matches, candidate, start, end, at_end):
-            return candidate
 
     def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
         if matches.named('release_group'):
