@@ -826,13 +826,21 @@ class EpisodeDetailValidator(Rule):
     consequence = RemoveMatch
 
     def when(self, matches, context):
-        ret = []
-        for detail in matches.named('episode_details'):
-            if not seps_surround(detail) \
-                    and not matches.previous(detail, lambda match: match.name in ['season', 'episode']) \
-                    and not matches.next(detail, lambda match: match.name in ['season', 'episode']):
-                ret.append(detail)
-        return ret
+        """
+        Validate episode_details if they are detached or next to season or episode.
+        """
+        to_remove = []
+        for episode_detail in matches.named('episode_details'):
+            # Check if there's a season or episode match before or after
+            previous = matches.previous(episode_detail, lambda m: m.name in ('season', 'episode'), 0)
+            next_match = matches.next(episode_detail, lambda m: m.name in ('season', 'episode'), 0)
+        
+            if not previous and not next_match:
+                to_remove.append(episode_detail)
+    
+        if to_remove:
+            return to_remove
+        return False
 
 
 class RemoveDetachedEpisodeNumber(Rule):
