@@ -199,20 +199,28 @@ class RenameEpisodeTitleWhenMovieType(Rule):
     Rename episode_title by alternative_title when type is movie.
     """
     priority = POST_PROCESS
-
     dependency = TypeProcessor
     consequence = RenameMatch
 
-    def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
-        if matches.named('episode_title', lambda m: 'alternative-replaced' not in m.tags) \
-                and not matches.named('type', lambda m: m.value == 'episode'):
-            return matches.named('episode_title')
+    def when(self, matches, context):
+        episode_title = matches.named('episode_title')
+        if not episode_title:
+            return
+
+        alternative_title = matches.named('alternative_title')
+        if not alternative_title:
+            return
+
+        movie_type = matches.named('type', lambda match: match.value == 'movie')
+        if not movie_type:
+            return
+
+        return episode_title
 
     def then(self, matches, when_response, context):
-        for match in when_response:
-            matches.remove(match)
-            match.name = 'alternative_title'
-            matches.append(match)
+        alternative_title = matches.named('alternative_title')
+        if alternative_title:
+            when_response.value = alternative_title.value
 
 
 class Filepart3EpisodeTitle(Rule):
