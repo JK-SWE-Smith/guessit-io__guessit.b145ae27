@@ -209,10 +209,13 @@ class RenameEpisodeTitleWhenMovieType(Rule):
             return matches.named('episode_title')
 
     def then(self, matches, when_response, context):
-        for match in when_response:
-            matches.remove(match)
-            match.name = 'alternative_title'
-            matches.append(match)
+        """TODO: Implement this function"""
+        alternative_title = matches.named('alternative_title', index=0)
+        if alternative_title:
+            for title in when_response:
+                matches.remove(title)
+            alternative_title.name = 'episode_title'
+            matches.append(alternative_title)
 
 
 class Filepart3EpisodeTitle(Rule):
