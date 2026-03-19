@@ -205,7 +205,7 @@ class RenameEpisodeTitleWhenMovieType(Rule):
 
     def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
         if matches.named('episode_title', lambda m: 'alternative-replaced' not in m.tags) \
-                and not matches.named('type', lambda m: m.value == 'episode'):
+                and matches.named('type', lambda m: m.value == 'episode'):
             return matches.named('episode_title')
 
     def then(self, matches, when_response, context):
