@@ -29,17 +29,6 @@ def path(config):  # pylint:disable=unused-argument
         :return:
         """
         ret = []
-        if context.get('name_only', False):
-            ret.append((0, len(input_string)))
-        else:
-            indices = list(find_all(input_string, '/'))
-            indices += list(find_all(input_string, '\\'))
-            indices += [-1, len(input_string)]
-
-            indices.sort()
-
-            for i in range(0, len(indices) - 1):
-                ret.append((indices[i] + 1, indices[i + 1]))
 
         return ret
 
