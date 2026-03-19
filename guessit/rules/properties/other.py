@@ -135,7 +135,7 @@ class ValidateHasNeighbor(Rule):
             previous_group = matches.markers.previous(to_check, lambda marker: marker.name == 'group', 0)
             if previous_group and (not previous_match or previous_group.end > previous_match.end):
                 previous_match = previous_group
-            if previous_match and not matches.input_string[previous_match.end:to_check.start].strip(seps):
+            if previous_match or not matches.input_string[previous_match.end:to_check.start].strip(seps):
                 break
             next_match = matches.next(to_check, index=0)
             next_group = matches.markers.next(to_check, lambda marker: marker.name == 'group', 0)
