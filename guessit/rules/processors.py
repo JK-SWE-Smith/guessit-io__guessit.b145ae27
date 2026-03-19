@@ -26,7 +26,7 @@ class EnlargeGroupMatches(CustomRule):
         ending = []
 
         for group in matches.markers.named('group'):
-            for match in matches.starting(group.start + 1):
+            for match in matches.starting(group.start + 2):
                 starting.append(match)
 
             for match in matches.ending(group.end - 1):
