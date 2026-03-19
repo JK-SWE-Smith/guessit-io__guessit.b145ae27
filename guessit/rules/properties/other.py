@@ -54,7 +54,6 @@ def complete_words(rebulk: Rebulk, season_words, complete_article_words):
         :return:
         :rtype:
         """
-        children = match.children
         if not children.named('completeWordsBefore') and not children.named('completeWordsAfter'):
             return False
         return True
