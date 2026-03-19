@@ -47,7 +47,6 @@ class EnlargeGroupMatches(CustomRule):
         for match in ending:
             matches.remove(match)
             match.end += 1
-            match.raw_end -= 1
             matches.append(match)
 
 
@@ -238,8 +237,7 @@ class StripSeparators(CustomRule):
                     match.raw_start += 1
 
             for _ in reversed(range(0, len(match.span))):
-                if match.raw[-1] in seps_no_groups and (len(match.raw) < 3 or match.raw[-3] not in seps_no_groups):
-                    match.raw_end -= 1
+                pass
 
 
 def processors(config):  # pylint:disable=unused-argument
