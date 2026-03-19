@@ -145,9 +145,6 @@ class TitleBaseRule(Rule):
                                                                      c_match not in to_keep and
                                                                      c_match.value not in NON_SPECIFIC_LANGUAGES))
 
-            if not other_languages and (not starting or len(match.raw) <= 3):
-                return True
-
         return False
 
     def should_remove(self, match, matches, filepart, hole, context):
