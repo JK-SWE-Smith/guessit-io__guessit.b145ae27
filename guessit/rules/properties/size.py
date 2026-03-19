@@ -13,7 +13,7 @@ from ..common.pattern import is_disabled
 from ..common.validators import seps_surround
 
 
-def size(config):  # pylint:disable=unused-argument
+def size(config):
     """
     Builder for rebulk object.
 
@@ -22,9 +22,37 @@ def size(config):  # pylint:disable=unused-argument
     :return: Created Rebulk object
     :rtype: Rebulk
     """
-    rebulk = Rebulk(disabled=lambda context: is_disabled(context, 'size'))
-    rebulk.regex_defaults(flags=re.IGNORECASE, abbreviations=[dash])
-    rebulk.defaults(name='size', validator=seps_surround)
-    rebulk.regex(r'\d+-?[mgt]b', r'\d+\.\d+-?[mgt]b', formatter=Size.fromstring, tags=['release-group-prefix'])
+    bulk = Rebulk().regex_defaults(flags=re.IGNORECASE)
 
-    return rebulk
+    bulk.defaults(name="size",
+                  validator=seps_surround,
+                  disabled=is_disabled(config, "size"))
+
+    bulk.regex(r"\d+[\.,]\d+|\d+",
+               r"\s*".join([r"(?:(?:[0-9]+[\.,][0-9]+|[0-9]+)",
+                           r"(?:(?:" + r"|".join([r"b(?:ytes?)?",
+                                                  r"k(?:b(?:ytes?)?)?",
+                                                  r"m(?:b(?:ytes?)?)?",
+                                                  r"g(?:b(?:ytes?)?)?",
+                                                  r"t(?:b(?:ytes?)?)?",
+                                                  r"p(?:b(?:ytes?)?)?"]) + r")))"]),
+               children=True,
+               validator=seps_surround,
+               value=Size,
+               private=True,
+               dash=dash)
+
+    bulk.regex(r"\d+[\.,]\d+|\d+",
+               r"\s*".join([r"(?:(?:[0-9]+[\.,][0-9]+|[0-9]+)",
+                           r"(?:(?:" + r"|".join([r"b(?:ytes?)?",
+                                                  r"k(?:b(?:ytes?)?)?",
+                                                  r"m(?:b(?:ytes?)?)?",
+                                                  r"g(?:b(?:ytes?)?)?",
+                                                  r"t(?:b(?:ytes?)?)?",
+                                                  r"p(?:b(?:ytes?)?)?"]) + r")))"]),
+               children=True,
+               validator=seps_surround,
+               value=Size,
+               dash=dash)
+
+    return bulk
