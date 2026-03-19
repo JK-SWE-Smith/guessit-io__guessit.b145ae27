@@ -239,12 +239,9 @@ class Filepart3EpisodeTitle(Rule):
             return
 
         filename = fileparts[-1]
-        directory = fileparts[-2]
-        subdirectory = fileparts[-3]
 
         episode_number = matches.range(filename.start, filename.end, lambda match: match.name == 'episode', 0)
         if episode_number:
-            season = matches.range(directory.start, directory.end, lambda match: match.name == 'season', 0)
 
             if season:
                 hole = matches.holes(subdirectory.start, subdirectory.end,
