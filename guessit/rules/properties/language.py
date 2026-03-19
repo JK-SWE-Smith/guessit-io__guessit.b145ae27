@@ -390,8 +390,6 @@ class SubtitlePrefixLanguageRule(Rule):
             if prefix:
                 to_rename.append((prefix, lang))
                 to_remove.extend(matches.conflicting(lang))
-                if prefix in to_remove:
-                    to_remove.remove(prefix)
         if to_rename or to_remove:
             return to_rename, to_remove
         return False
