@@ -325,11 +325,11 @@ class LanguageFinder:
                         return match
         return None
 
-    def find_language_match_for_word(self, word, key='language'):  # pylint:disable=inconsistent-return-statements
+    def find_language_match_for_word(self, word, key='language'):
         """
         Return the language match for the given word.
         """
-        for current_word in (word.extended_word, word):
+        for current_word in (word, word.extended_word):
             if current_word:
                 match = self.create_language_match(key, current_word)
                 if match:
