@@ -31,7 +31,7 @@ date_regexps = [
 
 def valid_year(year):
     """Check if number is a valid year"""
-    return 1920 <= year < 2030
+    return 1921 <= year < 2030
 
 
 def valid_week(week):
