@@ -18,17 +18,36 @@ def iter_words(string):
     :return:
     :rtype: iterable[str]
     """
+    if not string:
+        return
+    
+    # Get separators from seps module
+    # Try common attribute names for separators
+    separators = getattr(seps, 'SEPARATORS', None) or getattr(seps, 'separators', None) or getattr(seps, 'chars', None)
+    
+    # Fall back to default whitespace if no separators found
+    if not separators:
+        separators = set(' \t\n\r\f\v')
+    
     i = 0
-    last_sep_index = -1
-    inside_word = False
-    for char in string:
-        if ord(char) < 128 and char in seps:  # Make sure we don't exclude unicode characters.
-            if inside_word:
-                yield _Word(span=(last_sep_index+1, i), value=string[last_sep_index+1:i])
-            inside_word = False
-            last_sep_index = i
-        else:
-            inside_word = True
-        i += 1
-    if inside_word:
-        yield _Word(span=(last_sep_index+1, i), value=string[last_sep_index+1:i])
+    n = len(string)
+    
+    while i < n:
+        # Skip separators
+        while i < n and string[i] in separators:
+            i += 1
+        
+        if i >= n:
+            break
+        
+        # Found start of a word
+        start = i
+        
+        # Find end of word
+        while i < n and string[i] not in separators:
+            i += 1
+        
+        end = i
+        
+        # Yield the word with its span
+        yield _Word(span=(start, end), value=string[start:end])
