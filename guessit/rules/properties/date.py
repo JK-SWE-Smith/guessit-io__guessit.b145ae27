@@ -14,7 +14,7 @@ from ..common.validators import seps_surround
 from ...reutils import build_or_pattern
 
 
-def date(config):  # pylint:disable=unused-argument
+def date(config):
     """
     Builder for rebulk object.
 
@@ -23,45 +23,22 @@ def date(config):  # pylint:disable=unused-argument
     :return: Created Rebulk object
     :rtype: Rebulk
     """
-    rebulk = Rebulk().defaults(validator=seps_surround)
-
-    rebulk.regex(r"\d{4}", name="year", formatter=int,
-                 disabled=lambda context: is_disabled(context, 'year'),
-                 conflict_solver=lambda match, other: other
-                 if other.name in ('episode', 'season') and len(other.raw) < len(match.raw)
-                 else '__default__',
-                 validator=lambda match: seps_surround(match) and valid_year(match.value))
-
-    rebulk.regex(build_or_pattern(config.get('week_words')) + r"-?(\d{1,2})",
-                 name="week", formatter=int,
-                 children=True,
-                 flags=re.IGNORECASE, abbreviations=[dash],
-                 conflict_solver=lambda match, other: other
-                 if other.name in ('episode', 'season') and len(other.raw) < len(match.raw)
-                 else '__default__',
-                 validator=lambda match: seps_surround(match) and valid_week(match.value))
-
-    def date_functional(string, context):  # pylint:disable=inconsistent-return-statements
-        """
-        Search for date in the string and retrieves match
-
-        :param string:
-        :return:
-        """
-
-        ret = search_date(string, context.get('date_year_first'), context.get('date_day_first'))
-        if ret:
-            return ret[0], ret[1], {'value': ret[2]}
-
-    rebulk.functional(date_functional, name="date", properties={'date': [None]},
-                      disabled=lambda context: is_disabled(context, 'date'),
-                      conflict_solver=lambda match, other: other
-                      if other.name in ('episode', 'season', 'crc32')
-                      else '__default__')
-
-    rebulk.rules(KeepMarkedYearInFilepart)
-
-    return rebulk
+    return Rebulk().rebulk(
+        # Year pattern (4 digits)
+        dict(name='year',
+             pattern=build_or_pattern([r'\d{4}']),
+             validator=valid_year,
+             validators=seps_surround),
+        # Week pattern (like 2023W01 or 2023-W01)
+        dict(name='week',
+             pattern=build_or_pattern([r'\d{4}W\d{2}', r'\d{4}-W\d{2}']),
+             validator=valid_week,
+             validators=seps_surround),
+        # Full date pattern
+        dict(name='date',
+             pattern=search_date,
+             validators=seps_surround)
+    )
 
 
 class KeepMarkedYearInFilepart(Rule):
