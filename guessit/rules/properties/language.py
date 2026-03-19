@@ -277,7 +277,7 @@ class LanguageFinder:
             (language_word.next_word, language_word,
              self.suffixes_map,
              lambda string, suffix: string.endswith(suffix),
-             lambda string, suffix: string[:len(string) - len(suffix)])
+             lambda string, suffix: string[:len(suffix) - len(string)])
         ]
 
         for word, fallback_word, affixes, is_affix, strip_affix in tuples:
