@@ -747,18 +747,27 @@ class RemoveInvalidSeason(Rule):
                                           predicate=lambda m: m.name == 'season'
                                                               and not m.private and 'SxxExx' in m.tags)
             if strong_season:
-                if strong_season.initiator.children.named('episode'):
-                    for season in matches.range(strong_season.end, filepart.end,
-                                                predicate=lambda m: m.name == 'season' and not m.private):
-                        # remove weak season or seasons without episode matches
-                        if 'SxxExx' not in season.tags or not season.initiator.children.named('episode'):
-                            if season.initiator:
-                                to_remove.append(season.initiator)
-                                to_remove.extend(season.initiator.children)
-                            else:
-                                to_remove.append(season)
+                strong_season_marker = RemoveInvalidSeason.get_season_prefix(matches, strong_season)
+                for season in matches.range(strong_season.end, filepart.end,
+                                            predicate=lambda m: m.name == 'season' and not m.private):
+                    season_marker = RemoveInvalidSeason.get_season_prefix(matches, season)
+                    if strong_season_marker and season_marker and strong_season_marker.value.lower() != season_marker.value.lower():
+                        if season.initiator:
+                            to_remove.append(season.initiator)
+                            to_remove.extend(season.initiator.children)
+                        else:
+                            to_remove.append(season_marker)
+                            to_remove.append(season)
 
         return to_remove
+
+    @staticmethod
+    def get_season_prefix(matches, season):
+        """
+        Return season prefix: seasonMarker or seasonSeparator
+        """
+        return matches.previous(season, index=0,
+                                predicate=lambda m: m.name in ('seasonMarker', 'seasonSeparator'))
 
 
 class RemoveInvalidEpisode(Rule):
