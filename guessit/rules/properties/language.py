@@ -207,9 +207,6 @@ class LanguageFinder:
 
         if not is_disabled(context, 'subtitle_language'):
             self.prefixes_map['subtitle_language'] = subtitle_prefixes
-            self.suffixes_map['subtitle_language'] = subtitle_suffixes
-
-        self.prefixes_map['language'] = lang_prefixes
         self.suffixes_map['language'] = lang_suffixes
 
     def find(self, string):
