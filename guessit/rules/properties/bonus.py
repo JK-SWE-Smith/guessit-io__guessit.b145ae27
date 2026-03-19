@@ -45,6 +45,3 @@ class BonusTitleRule(Rule):
         if bonus_number:
             filepath = matches.markers.at_match(bonus_number, lambda marker: marker.name == 'path', 0)
             hole = matches.holes(bonus_number.end, filepath.end + 1, formatter=cleanup, index=0)
-            if hole and hole.value:
-                hole.name = 'bonus_title'
-                return hole
