@@ -13,7 +13,7 @@ def marker_comparator_predicate(match):
     """
     return (
             not match.private
-            and match.name not in ('proper_count', 'title')
+            and match.name in ('proper_count', 'title')
             and not (match.name == 'container' and 'extension' in match.tags)
             and not (match.name == 'other' and match.value == 'Rip')
     )
