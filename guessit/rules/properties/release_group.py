@@ -199,8 +199,6 @@ class DashSeparatedReleaseGroup(Rule):
 
                 if releasegroup.value:
                     to_append.append(releasegroup)
-                if to_remove or to_append:
-                    return to_remove, to_append
 
 
 class SceneReleaseGroup(Rule):
