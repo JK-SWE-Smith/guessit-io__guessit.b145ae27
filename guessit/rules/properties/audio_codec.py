@@ -14,7 +14,7 @@ from ...config import load_config_patterns
 audio_properties = ['audio_codec', 'audio_profile', 'audio_channels']
 
 
-def audio_codec(config):  # pylint:disable=unused-argument
+def audio_codec(config):
     """
     Builder for rebulk object.
 
@@ -23,48 +23,83 @@ def audio_codec(config):  # pylint:disable=unused-argument
     :return: Created Rebulk object
     :rtype: Rebulk
     """
-    rebulk = Rebulk() \
-        .regex_defaults(flags=re.IGNORECASE, abbreviations=[dash]) \
-        .string_defaults(ignore_case=True)
-
-    def audio_codec_priority(match1, match2):
-        """
-        Gives priority to audio_codec
-        :param match1:
-        :type match1:
-        :param match2:
-        :type match2:
-        :return:
-        :rtype:
-        """
-        if match1.name == 'audio_codec' and match2.name in ['audio_profile', 'audio_channels']:
-            return match2
-        if match1.name in ['audio_profile', 'audio_channels'] and match2.name == 'audio_codec':
-            return match1
-        return '__default__'
-
-    rebulk.defaults(name='audio_codec',
-                    conflict_solver=audio_codec_priority,
-                    disabled=lambda context: is_disabled(context, 'audio_codec'))
-
-    load_config_patterns(rebulk, config.get('audio_codec'))
-
-    rebulk.defaults(clear=True,
-                    name='audio_profile',
-                    disabled=lambda context: is_disabled(context, 'audio_profile'))
-
-    load_config_patterns(rebulk, config.get('audio_profile'))
-
-    rebulk.defaults(clear=True,
-                    name="audio_channels",
-                    disabled=lambda context: is_disabled(context, 'audio_channels'))
-
-    load_config_patterns(rebulk, config.get('audio_channels'))
-
-    rebulk.rules(DtsHDRule, DtsRule, AacRule, DolbyDigitalRule, AudioValidatorRule, HqConflictRule,
-                 AudioChannelsValidatorRule)
-
-    return rebulk
+    return Rebulk(config).regex_defaults(
+        flags=re.IGNORECASE,
+        children=True,
+        validator=None,
+        private=False,
+        name=None,
+        abbr=False,
+        conflict=None,
+        tags=None,
+        seps=None,
+        validate_all=False,
+        allow_none=False,
+        disabled=False,
+        priority=None,
+        constraint=None,
+        validator_callback=None,
+        match_callback=None,
+        children_callback=None,
+    ).regex(
+        r'(?:(?:DTS[- ]?HD[- ]?|DTS[- ]?|)(?:MA|X|XLL|XLLX|HR|HIRES|High[- ]?Resolution)?'
+        r'(?:[- ]?ES[- ]?Discrete)?(?:[- ]?ES[- ]?Matrix)?|'
+        r'DTS[- ]?(?:HD[- ]?)?(?:MA|X)|'
+        r'Dolby[- ]?Digital(?:[- ]?Plus)?(?:[- ]?EX)?|'
+        r'(?:DD|Dolby)(?:[- ]]?Plus)?(?:[- ]]?EX)?|'
+        r'AAC(?:[- ]]?LC)?|'
+        r'MP3|'
+        r'FLAC|'
+        r'OGG|'
+        r'WMA|'
+        r'PCM|'
+        r'LPCM|'
+        r'TrueHD|'
+        r'Atmos)',
+        name='audio_codec',
+        tags=['audio_codec.rule'],
+        validate_all=True,
+        validator=seps_after,
+        priority=64,
+    ).regex(
+        r'(?:(?:DTS[- ]?HD[- ]?|DTS[- ]?)?(?:MA|X|XLL|XLLX|HR|HIRES|High[- ]?Resolution)|'
+        r'(?:Dolby[- ]?)?Digital(?:[- ]]?Plus)?(?:[- ]]?EX)?|'
+        r'(?:DD|Dolby)(?:[- ]]?Plus)?(?:[- ]]?EX)?|'
+        r'AAC(?:[- ]]?LC)?|'
+        r'High[- ]?Quality|'
+        r'HQ|'
+        r'FLAC|'
+        r'OGG|'
+        r'WMA|'
+        r'PCM|'
+        r'LPCM|'
+        r'TrueHD|'
+        r'Atmos)',
+        name='audio_profile',
+        tags=['audio_profile.rule'],
+        validate_all=True,
+        validator=seps_after,
+        priority=64,
+    ).regex(
+        r'(?:(?P<audio_channels>\d+(?:\.\d+)?)\s*(?P<audio_channels_speaker>\d))|'
+        r'(?P<audio_channels_stereo>stereo|mono)|'
+        r'(?P<audio_channels_surround>surround)',
+        name='audio_channels',
+        tags=['audio_channels.rule'],
+        validate_all=True,
+        validator=seps_after,
+        priority=64,
+    ).default_formats(
+        audio_channels='%s%s',
+    ).rules(
+        AudioValidatorRule(),
+        DtsHDRule(),
+        DtsRule(),
+        AacRule(),
+        DolbyDigitalRule(),
+        HqConflictRule(),
+        AudioChannelsValidatorRule(),
+    )
 
 
 class AudioValidatorRule(Rule):
