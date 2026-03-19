@@ -82,11 +82,6 @@ class KeepMarkedYearInFilepart(Rule):
                 if len(years) > 1:
                     group_years = []
                     ungroup_years = []
-                    for year in years:
-                        if matches.markers.at_match(year, lambda marker: marker.name == 'group'):
-                            group_years.append(year)
-                        else:
-                            ungroup_years.append(year)
                     if group_years and ungroup_years:
                         ret.extend(ungroup_years)
                         ret.extend(group_years[1:])  # Keep the first year in marker.
