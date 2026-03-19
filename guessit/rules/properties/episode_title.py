@@ -152,8 +152,8 @@ class EpisodeTitleFromPosition(TitleBaseRule):
             return False
         return super().should_remove(match, matches, filepart, hole, context)
 
-    def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
-        if matches.named('episode_title'):
+    def when(self, matches, context):
+        if not matches.named('episode_title'):
             return
         return super().when(matches, context)
 
