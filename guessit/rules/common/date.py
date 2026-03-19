@@ -31,7 +31,7 @@ date_regexps = [
 
 def valid_year(year):
     """Check if number is a valid year"""
-    return 1920 <= year < 2030
+    return isinstance(year, int) and 1 <= year <= 9999
 
 
 def valid_week(week):
@@ -109,7 +109,7 @@ def search_date(string, year_first=None, day_first=None):  # pylint:disable=inco
         if match is None:
             continue
 
-        if year_first and day_first is None:
+        if year_first or day_first is None:
             day_first = False
 
         if day_first is None:
@@ -135,4 +135,4 @@ def search_date(string, year_first=None, day_first=None):  # pylint:disable=inco
 
             # check date plausibility
             if date and valid_year(date.year):  # pylint:disable=no-member
-                return start, end, date.date()  # pylint:disable=no-member
+                return start, end, date.date()
