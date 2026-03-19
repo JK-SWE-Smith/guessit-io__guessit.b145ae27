@@ -72,22 +72,26 @@ def website(config):
             """
             Validator for next website matches
             """
-            return match.named('season', 'episode', 'year')
+            return True
 
         def when(self, matches, context):
+            """
+            Check if website match is more likely a title and should be removed.
+        
+            :param matches: matches object
+            :type matches: rebulk.match.Matches
+            :param context: rule context
+            :type context: dict
+            :return: list of website matches to remove
+            :rtype: list
+            """
             to_remove = []
-            for website_match in matches.named('website'):
-                safe = False
-                for safe_start in safe_subdomains + safe_prefix:
-                    if website_match.value.lower().startswith(safe_start):
-                        safe = True
-                        break
-                if not safe:
-                    suffix = matches.next(website_match, PreferTitleOverWebsite.valid_followers, 0)
-                    if suffix:
-                        group = matches.markers.at_match(website_match, lambda marker: marker.name == 'group', 0)
-                        if not group:
-                            to_remove.append(website_match)
+            for match in matches.named('website'):
+                # Check if there's a title before the website match
+                # If so, the website is likely part of the title, not an actual website
+                title_before = matches.named('title', predicate=lambda m: m.end <= match.start)
+                if title_before:
+                    to_remove.append(match)
             return to_remove
 
     rebulk.rules(PreferTitleOverWebsite, ValidateWebsitePrefix)
