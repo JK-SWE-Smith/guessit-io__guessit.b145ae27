@@ -254,7 +254,7 @@ class SceneReleaseGroup(Rule):
                 """
                 return match in titles[1:]
 
-            last_hole = matches.holes(start, end + 1, formatter=self.value_formatter,
+            last_hole = matches.holes(start, end + 2, formatter=self.value_formatter,
                                       ignore=keep_only_first_title,
                                       predicate=lambda hole: cleanup(hole.value), index=-1)
 
