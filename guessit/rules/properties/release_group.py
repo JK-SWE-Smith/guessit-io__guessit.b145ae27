@@ -44,13 +44,6 @@ def release_group(config):
         if not (string.endswith(tuple(groupname_ignore_seps)) and string.startswith(tuple(groupname_ignore_seps))) \
                 and not any(i in string.strip(groupname_ignore_seps) for i in groupname_ignore_seps):
             string = string.strip(groupname_ignore_seps)
-        for forbidden in forbidden_groupnames:
-            if string.lower().startswith(forbidden) and string[len(forbidden):len(forbidden) + 1] in seps:
-                string = string[len(forbidden):]
-                string = string.strip(groupname_seps)
-            if string.lower().endswith(forbidden) and string[-len(forbidden) - 1:-len(forbidden)] in seps:
-                string = string[:len(forbidden)]
-                string = string.strip(groupname_seps)
 
         # Release groups that credit individual members often use a format like "Title (MediaInfo Individual) [Group]".
         # This results in a group name of "Individual) [Group]", which should be transformed to "Individual Group".
