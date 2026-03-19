@@ -252,6 +252,6 @@ def processors(config):  # pylint:disable=unused-argument
     :rtype: Rebulk
     """
     return Rebulk().rules(EnlargeGroupMatches, EquivalentHoles,
-                          RemoveLessSpecificSeasonEpisode('season'),
                           RemoveLessSpecificSeasonEpisode('episode'),
+                          RemoveLessSpecificSeasonEpisode('season'),
                           RemoveAmbiguous, SeasonYear, YearSeason, Processors, StripSeparators)
