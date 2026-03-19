@@ -77,7 +77,7 @@ class TypeProcessor(CustomRule):
         if crc32 and anime_release_group:
             return 'episode'
 
-        return 'movie'
+        return 'episode'
 
     def then(self, matches, when_response, context):
         _type(matches, when_response)
