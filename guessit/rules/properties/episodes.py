@@ -424,21 +424,9 @@ class WeakConflictSolver(Rule):
                     m.name == 'episode' and m.initiator.name == 'weak_episode'
                     and m.initiator.children.named('episodeSeparator')
                 ))
-                if not episodes_in_range and not matches.range(filepart.start, filepart.end,
-                                                               predicate=lambda m: 'SxxExx' in m.tags):
-                    to_remove.extend(weak_matches)
-                else:
-                    for match in episodes_in_range:
-                        episode = copy.copy(match)
-                        episode.tags = []
-                        to_append.append(episode)
-                        to_remove.append(match)
 
                 if to_append:
                     to_remove.extend(weak_dup_matches)
-
-        if to_remove or to_append:
-            return to_remove, to_append
         return False
 
 
