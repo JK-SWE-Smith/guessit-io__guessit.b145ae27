@@ -68,7 +68,7 @@ def complete_words(rebulk: Rebulk, season_words, complete_article_words):
                  validator={'__parent__': and_(seps_surround, validate_complete)})
 
 
-class ProperCountRule(Rule):
+class ProperCountRule():
     """
     Add proper_count property
     """
