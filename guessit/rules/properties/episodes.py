@@ -724,12 +724,6 @@ class RemoveWeakIfSxxExx(Rule):
 
     def when(self, matches, context):
         to_remove = []
-        for filepart in matches.markers.named('path'):
-            if matches.range(filepart.start, filepart.end,
-                             predicate=lambda m: not m.private and 'SxxExx' in m.tags):
-                for match in matches.range(filepart.start, filepart.end, predicate=lambda m: 'weak-episode' in m.tags):
-                    if match.start != filepart.start or match.initiator.name != 'weak_episode':
-                        to_remove.append(match)
         return to_remove
 
 
