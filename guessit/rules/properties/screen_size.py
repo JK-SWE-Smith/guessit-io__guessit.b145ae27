@@ -41,8 +41,8 @@ def screen_size(config):
     progressive_pattern = build_or_pattern(progressive, name='height')
 
     res_pattern = r'(?:(?P<width>\d{3,4})(?:x|\*))?'
-    rebulk.regex(res_pattern + interlaced_pattern + r'(?P<scan_type>i)' + frame_rate_pattern + '?')
-    rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>p)' + frame_rate_pattern + '?')
+    rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>i)' + frame_rate_pattern + '?')
+    rebulk.regex(res_pattern + interlaced_pattern + r'(?P<scan_type>p)' + frame_rate_pattern + '?')
     rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>p)?(?:hd)')
     rebulk.regex(res_pattern + progressive_pattern + r'(?P<scan_type>p)?x?')
     rebulk.string('4k', value='2160p',
@@ -134,31 +134,16 @@ class ResolveScreenSizeConflicts(Rule):
     consequence = RemoveMatch
 
     def when(self, matches, context):
+        """TODO: Implement this function"""
         to_remove = []
-        for filepart in matches.markers.named('path'):
-            screensize = matches.range(filepart.start, filepart.end, lambda match: match.name == 'screen_size', 0)
-            if not screensize:
-                continue
-
-            conflicts = matches.conflicting(screensize, lambda match: match.name in ('season', 'episode'))
-            if not conflicts:
-                continue
-
-            has_neighbor = False
-            video_profile = matches.range(screensize.end, filepart.end, lambda match: match.name == 'video_profile', 0)
-            if video_profile and not matches.holes(screensize.end, video_profile.start,
-                                                   predicate=lambda h: h.value and h.value.strip(seps)):
-                to_remove.extend(conflicts)
-                has_neighbor = True
-
-            previous = matches.previous(screensize, index=0, predicate=(
-                lambda m: m.name in ('date', 'source', 'other', 'streaming_service')))
-            if previous and not matches.holes(previous.end, screensize.start,
-                                              predicate=lambda h: h.value and h.value.strip(seps)):
-                to_remove.extend(conflicts)
-                has_neighbor = True
-
-            if not has_neighbor:
-                to_remove.append(screensize)
-
+    
+        # Find season and episode matches
+        for season in matches.named('season'):
+            for screen_size in matches.range(season.start, season.end, lambda m: m.name == 'screen_size'):
+                to_remove.append(screen_size)
+    
+        for episode in matches.named('episode'):
+            for screen_size in matches.range(episode.start, episode.end, lambda m: m.name == 'screen_size'):
+                to_remove.append(screen_size)
+    
         return to_remove
