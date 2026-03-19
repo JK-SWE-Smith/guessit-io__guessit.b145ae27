@@ -62,8 +62,6 @@ def episodes(config):
         :return:
         """
         if match.name != other.name:
-            if match.name == 'episode' and other.name == 'year':
-                return match
             if match.name in ('season', 'episode'):
                 if other.name in ('video_codec', 'audio_codec', 'container', 'date'):
                     return match
@@ -71,13 +69,6 @@ def episodes(config):
                     and not match.initiator.children.named(match.name + 'Marker')) or (
                         other.name == 'screen_size' and not int_coercable(other.raw)):
                     return match
-                if other.name in ('season', 'episode') and match.initiator != other.initiator:
-                    if (match.initiator.name in ('weak_episode', 'weak_duplicate')
-                            and other.initiator.name in ('weak_episode', 'weak_duplicate')):
-                        return '__default__'
-                    for current in (match, other):
-                        if 'weak-episode' in current.tags or 'x' in current.initiator.raw.lower():
-                            return current
         return '__default__'
 
     def ordering_validator(match):
