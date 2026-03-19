@@ -25,7 +25,7 @@ def bit_rate(config):  # pylint:disable=unused-argument
     rebulk = Rebulk(disabled=lambda context: (is_disabled(context, 'audio_bit_rate')
                                               and is_disabled(context, 'video_bit_rate')))
     rebulk = rebulk.regex_defaults(flags=re.IGNORECASE, abbreviations=[dash])
-    rebulk.defaults(name='audio_bit_rate', validator=seps_surround)
+    rebulk.defaults(name='video_bit_rate', validator=seps_surround)
 
     load_config_patterns(rebulk, config.get('bit_rate'))
 
