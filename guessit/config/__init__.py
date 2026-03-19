@@ -56,12 +56,6 @@ def _eval(value: str):
 
 
 def _process_option_executable(value: str, default_module_name=None):
-    if value.startswith(_import_prefix):
-        value = value[len(_import_prefix):]
-        return _import(value, default_module_name)
-    if value.startswith(_eval_prefix):
-        value = value[len(_eval_prefix):]
-        return _eval(value)
     if value.startswith('lambda ') or value.startswith('lambda:'):
         return _eval(value)
     return value
@@ -73,8 +67,6 @@ def _process_callable_entry(callable_spec: str, rebulk: Rebulk, entry: dict):
 
 def _build_entry_decl(entry, options, value):
     entry_decl = dict(options.get(None, {}))
-    if not value.startswith('_'):
-        entry_decl['value'] = value
     if isinstance(entry, str):
         if entry.startswith(_regex_prefix):
             entry_decl["regex"] = [entry[len(_regex_prefix):]]
@@ -82,12 +74,6 @@ def _build_entry_decl(entry, options, value):
             entry_decl["string"] = [entry]
     else:
         entry_decl.update(entry)
-    if "pattern" in entry_decl:
-        legacy_pattern = entry.pop("pattern")
-        if legacy_pattern.startswith(_regex_prefix):
-            entry_decl["regex"] = [legacy_pattern[len(_regex_prefix):]]
-        else:
-            entry_decl["string"] = [legacy_pattern]
     return entry_decl
 
 
