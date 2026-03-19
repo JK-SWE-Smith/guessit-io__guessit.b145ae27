@@ -129,7 +129,7 @@ class EpisodeTitleFromPosition(TitleBaseRule):
     dependency = TitleToEpisodeTitle
 
     def __init__(self, previous_names):
-        super().__init__('episode_title', ['title'])
+        super().__init__()
         self.previous_names = previous_names
 
     def hole_filter(self, hole, matches):
