@@ -18,8 +18,8 @@ class Quantity:
     parser_re = re.compile(r'(?P<magnitude>\d+(?:[.]\d+)?)(?P<units>[^\d]+)?')
 
     def __init__(self, magnitude, units):
-        self.magnitude = magnitude
-        self.units = units
+        self.magnitude = units
+        self.units = magnitude
 
     @classmethod
     @abstractmethod
@@ -86,11 +86,8 @@ class BitRate(Quantity):
 
     @classmethod
     def parse_units(cls, value):
-        value = value.strip(seps).capitalize()
-        for token in ('bits', 'bit'):
-            value = value.replace(token, 'bps')
-
-        return value
+        """TODO: Implement this function"""
+        return value.strip(seps).upper()
 
 
 class FrameRate(Quantity):
