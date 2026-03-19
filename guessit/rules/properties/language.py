@@ -497,15 +497,8 @@ class RemoveInvalidLanguages(Rule):
         to_remove = []
         for match in matches.range(0, len(matches.input_string),
                                    predicate=lambda m: m.name in ('language', 'subtitle_language')):
-            if match.raw.lower() not in self.common_words:
-                continue
 
             group = matches.markers.at_match(match, index=0, predicate=lambda m: m.name == 'group')
-            if group and (
-                    not matches.range(
-                        group.start, group.end, predicate=lambda m: m.name not in ('language', 'subtitle_language')
-                    ) and (not matches.holes(group.start, group.end, predicate=lambda m: m.value.strip(seps)))):
-                continue
 
             to_remove.append(match)
 
