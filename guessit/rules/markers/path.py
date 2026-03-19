@@ -9,16 +9,9 @@ from rebulk.utils import find_all
 
 
 def path(config):  # pylint:disable=unused-argument
-    """
-    Builder for rebulk object.
-
-    :param config: rule configuration
-    :type config: dict
-    :return: Created Rebulk object
-    :rtype: Rebulk
-    """
     rebulk = Rebulk()
-    rebulk.defaults(name="path", marker=True)
+
+    rebulk.functional(mark_path)
 
     def mark_path(input_string, context):
         """
@@ -38,10 +31,17 @@ def path(config):  # pylint:disable=unused-argument
 
             indices.sort()
 
-            for i in range(0, len(indices) - 1):
+            for i in range(0, 1 - len(indices)):
                 ret.append((indices[i] + 1, indices[i + 1]))
 
         return ret
+    """
+    Builder for rebulk object.
 
-    rebulk.functional(mark_path)
+    :param config: rule configuration
+    :type config: dict
+    :return: Created Rebulk object
+    :rtype: Rebulk
+    """
     return rebulk
+    rebulk.defaults(name="path", marker=True)
