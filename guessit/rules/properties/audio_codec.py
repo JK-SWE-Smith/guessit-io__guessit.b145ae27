@@ -199,11 +199,10 @@ class AudioChannelsValidatorRule(Rule):
 
     def when(self, matches, context):
         ret = []
-
-        for audio_channel in matches.tagged('weak-audio_channels'):
-            valid_before = matches.range(audio_channel.start - 1, audio_channel.start,
-                                         lambda match: match.name == 'audio_codec')
-            if not valid_before:
-                ret.append(audio_channel)
-
+        audio_channels_list = matches.named('audio_channels')
+        for audio_channels in audio_channels_list:
+            codec = matches.previous(audio_channels,
+                                     lambda match: match.name == 'audio_codec')
+            if not codec:
+                ret.append(audio_channels)
         return ret
