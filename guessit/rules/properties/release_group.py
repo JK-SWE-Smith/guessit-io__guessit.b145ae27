@@ -186,21 +186,6 @@ class DashSeparatedReleaseGroup(Rule):
 
         to_remove = []
         to_append = []
-        for filepart in matches.markers.named('path'):
-            candidate = self.detect(matches, filepart.start, filepart.end, True)
-            if candidate:
-                to_remove.extend(matches.at_match(candidate))
-            else:
-                candidate = self.detect(matches, filepart.start, filepart.end, False)
-
-            if candidate:
-                releasegroup = Match(candidate.start, candidate.end, name='release_group',
-                                     formatter=self.value_formatter, input_string=candidate.input_string)
-
-                if releasegroup.value:
-                    to_append.append(releasegroup)
-                if to_remove or to_append:
-                    return to_remove, to_append
 
 
 class SceneReleaseGroup(Rule):
