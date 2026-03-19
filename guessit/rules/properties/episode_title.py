@@ -182,8 +182,6 @@ class AlternativeTitleReplace(Rule):
                                            lambda previous: previous.named(*self.previous_names),
                                            0)
 
-                crc32 = matches.named('crc32')
-
                 if episode or crc32:
                     return alternative_title
 
