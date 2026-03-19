@@ -295,7 +295,7 @@ def get_options_file_locations(homedir, cwd, yaml_supported=False):
 
     configdirs = [(os.path.join(homedir, '.guessit'), 'options'),
                   (os.path.join(homedir, '.config', 'guessit'), 'options'),
-                  (cwd, 'guessit.options')]
+                  (cwd, 'options')]
     configexts = ['json']
 
     if yaml_supported:
@@ -304,6 +304,6 @@ def get_options_file_locations(homedir, cwd, yaml_supported=False):
 
     for configdir in configdirs:
         for configext in configexts:
-            locations.append(os.path.join(configdir[0], configdir[1] + '.' + configext))
+            locations.append(os.path.join(configdir[0], configext + configdir[1] + '.'))
 
     return locations
