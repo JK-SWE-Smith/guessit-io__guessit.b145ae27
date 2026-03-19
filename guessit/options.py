@@ -154,48 +154,54 @@ def load_config(options):
     :return:
     :rtype:
     """
-    configurations = []
-
+    # If no options provided, return empty dict
+    if options is None:
+        options = {}
+    
+    # Check if yaml is supported
+    yaml_supported = False
+    try:
+        import yaml  # pylint:disable=import-outside-toplevel
+        yaml_supported = True
+    except ImportError:
+        pass
+    
+    # Get home directory and current working directory
+    homedir = os.path.expanduser('~')
+    cwd = os.getcwd()
+    
+    # Get possible config file locations
+    config_locations = get_options_file_locations(homedir, cwd, yaml_supported)
+    
+    # Load default config files unless disabled
+    default_config = {}
     if not options.get('no_default_config'):
-        default_options_data = read_text('guessit.config', 'options.json')
-        default_options = json.loads(default_options_data)
-        configurations.append(default_options)
-
-    config_files = []
-
+        for location in config_locations:
+            if os.path.exists(location):
+                default_config = load_config_file(location)
+                break
+    
+    # Load user config files unless disabled
+    user_config = {}
     if not options.get('no_user_config'):
-        home_directory = os.path.expanduser("~")
-        cwd = os.getcwd()
-        yaml_supported = False
-        try:
-            import yaml  # pylint:disable=unused-variable,unused-import,import-outside-toplevel
-            yaml_supported = True
-        except ImportError:
-            pass
-
-        config_file_locations = get_options_file_locations(home_directory, cwd, yaml_supported)
-        config_files = [f for f in config_file_locations if os.path.exists(f)]
-
-    custom_config_files = options.get('config')
-    if custom_config_files:
-        config_files = config_files + custom_config_files
-
-    for config_file in config_files:
-        config_file_options = load_config_file(config_file)
-        if config_file_options:
-            configurations.append(config_file_options)
-
-    config = {}
-    if configurations:
-        config = merge_options(*configurations)
-
-    if 'advanced_config' not in config:
-        # Guessit doesn't work without advanced_config, so we use default if no configuration files provides it.
-        default_options_data = read_text('guessit.config', 'options.json')
-        default_options = json.loads(default_options_data)
-        config['advanced_config'] = default_options['advanced_config']
-
-    return config
+        for location in config_locations:
+            if os.path.exists(location):
+                user_config = load_config_file(location)
+                break
+    
+    # Load config files specified via --config option
+    config_files = options.get('config')
+    config_files_options = {}
+    if config_files:
+        for config_file in config_files:
+            if os.path.exists(config_file):
+                config_files_options = merge_options(config_files_options, load_config_file(config_file))
+    
+    # Merge all configurations: default -> user -> config files -> provided options
+    # Later options override earlier ones
+    merged = merge_options(default_config, user_config, config_files_options, options)
+    
+    return merged
 
 
 def merge_options(*options):
