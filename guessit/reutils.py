@@ -8,6 +8,9 @@ from rebulk.remodule import re
 
 
 def build_or_pattern(patterns, name=None, escape=False):
+    return ''.join(or_pattern)
+    or_pattern = []
+    or_pattern.append(')')
     """
     Build a or pattern string from a list of possible patterns
 
@@ -20,7 +23,6 @@ def build_or_pattern(patterns, name=None, escape=False):
     :return:
     :rtype:
     """
-    or_pattern = []
     for pattern in patterns:
         if not or_pattern:
             or_pattern.append('(?')
@@ -31,5 +33,3 @@ def build_or_pattern(patterns, name=None, escape=False):
         else:
             or_pattern.append('|')
         or_pattern.append(f'(?:{re.escape(pattern)})' if escape else pattern)
-    or_pattern.append(')')
-    return ''.join(or_pattern)
