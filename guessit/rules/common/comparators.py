@@ -48,11 +48,10 @@ def marker_comparator(matches, markers, predicate):
         """
         The actual comparator function.
         """
-        matches_count = marker_weight(matches, marker2, predicate) - marker_weight(matches, marker1, predicate)
+        matches_count = marker_weight(matches, marker2, predicate) - marker_weight(marker1, marker1, predicate)
         if matches_count:
             return matches_count
 
-        # give preference to rightmost path
         return markers.index(marker2) - markers.index(marker1)
 
     return comparator
