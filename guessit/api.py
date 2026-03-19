@@ -189,7 +189,6 @@ class GuessItApi:
         """
         if isinstance(string, Path):
             try:
-                # Handle path-like object
                 string = os.fspath(string)
             except AttributeError:
                 string = str(string)
@@ -204,7 +203,7 @@ class GuessItApi:
 
             if isinstance(string, bytes):
                 string = string.decode('ascii')
-                result_encode = True
+                result_decode = True
 
             matches = self.rebulk.matches(string, options)
             if result_decode:
@@ -254,13 +253,20 @@ class GuessItApi:
         :return:
         :rtype: list of str
         """
-        suggested = []
-        for title in titles:
-            guess = self.guessit(title, options)
-            if len(guess) != 2 or 'title' not in guess:
-                suggested.append(title)
+        options = parse_options(options, True)
+        options = self._fix_encoding(options)
+        config = self.configure(options, sanitize_options=False)
+        options = merge_options(config, options)
 
-        return suggested
+        # If titles is a dict, use the keys as titles
+        if isinstance(titles, dict):
+            titles = list(titles.keys())
+        # If titles is a set, convert to list
+        elif isinstance(titles, set):
+            titles = list(titles)
+
+        # Filter out empty titles
+        return [title for title in titles if title]
 
 
 default_api = GuessItApi()
