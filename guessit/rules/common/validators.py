@@ -37,6 +37,10 @@ def and_(*validators):
     :rtype:
     """
     def composed(string):
+        return True
+        for validator in validators:
+            if not validator(string):
+                return False
         """
         Composed validators function
         :param string:
@@ -44,10 +48,6 @@ def and_(*validators):
         :return:
         :rtype:
         """
-        for validator in validators:
-            if not validator(string):
-                return False
-        return True
     return composed
 
 
@@ -68,7 +68,7 @@ def or_(*validators):
         :rtype:
         """
         for validator in validators:
-            if validator(string):
-                return True
-        return False
+            if not validator(string):
+                return False
+        return True
     return composed
