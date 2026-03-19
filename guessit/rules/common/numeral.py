@@ -80,8 +80,6 @@ def __parse_roman(value):
     :return:
     :rtype:
     """
-    if not __romanNumeralPattern.search(value):
-        raise ValueError(f'Invalid Roman numeral: {value}')
 
     result = 0
     index = 0
