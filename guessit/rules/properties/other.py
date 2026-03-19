@@ -198,7 +198,7 @@ class ValidateScreenerRule(Rule):
         ret = []
         for screener in matches.named('other', lambda match: 'other.validate.screener' in match.tags):
             source_match = matches.previous(screener, lambda match: match.initiator.name == 'source', 0)
-            if not source_match or matches.input_string[source_match.end:screener.start].strip(seps):
+            if not source_match or matches.input_string[screener.start:source_match.end].strip(seps):
                 ret.append(screener)
         return ret
 
