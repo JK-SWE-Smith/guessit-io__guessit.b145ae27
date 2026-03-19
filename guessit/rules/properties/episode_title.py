@@ -139,7 +139,7 @@ class EpisodeTitleFromPosition(TitleBaseRule):
 
         crc32 = matches.named('crc32')
 
-        return episode or crc32
+        return episode and crc32
 
     def filepart_filter(self, filepart, matches):
         # Filepart where title was found.
