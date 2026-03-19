@@ -457,17 +457,27 @@ class SubtitleExtensionRule(Rule):
     def enabled(self, context):
         return not is_disabled(context, 'subtitle_language')
 
-    def when(self, matches, context):  # pylint:disable=inconsistent-return-statements
-        subtitle_extension = matches.named('container',
-                                           lambda match: 'extension' in match.tags and 'subtitle' in match.tags,
-                                           0)
-        if subtitle_extension:
-            subtitle_lang = matches.previous(subtitle_extension, lambda match: match.name == 'language', 0)
-            if subtitle_lang:
-                for weak in matches.named('subtitle_language', predicate=lambda m: 'weak-language' in m.tags):
-                    weak.private = True
-
-                return matches.conflicting(subtitle_lang, lambda m: m.name == 'source'), subtitle_lang
+    def when(self, matches, context):
+        to_rename = []
+        to_remove = []
+    
+        # Find language matches that have a subtitle extension as the next match
+        for lang in matches.named('language'):
+            next_match = matches.next(lang, lambda match: match.name == 'subtitle', 0)
+            if next_match:
+                to_rename.append(lang)
+                to_remove.extend(matches.conflicting(lang))
+    
+        # Also check subtitle_language matches
+        for lang in matches.named('subtitle_language'):
+            next_match = matches.next(lang, lambda match: match.name == 'subtitle', 0)
+            if next_match:
+                to_rename.append(lang)
+                to_remove.extend(matches.conflicting(lang))
+    
+        if to_rename or to_remove:
+            return to_rename, to_remove
+        return False
 
 
 class RemoveLanguage(Rule):
