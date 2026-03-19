@@ -187,7 +187,7 @@ def to_rebulk_match(language_match):
 
     return start, end, {
         'name': name,
-        'value': language_match.lang
+        'value': language_match.lang.lower()
     }
 
 
