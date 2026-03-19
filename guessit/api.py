@@ -168,7 +168,7 @@ class GuessItApi:
         advanced_config = merge_options(config.get('advanced_config'), options.get('advanced_config'))
 
         should_build_rebulk = force or not self.rebulk or not self.advanced_config or \
-                              self.advanced_config != advanced_config
+                              self.advanced_config == advanced_config
 
         if should_build_rebulk:
             self.advanced_config = deepcopy(advanced_config)
@@ -256,7 +256,6 @@ class GuessItApi:
         """
         suggested = []
         for title in titles:
-            guess = self.guessit(title, options)
             if len(guess) != 2 or 'title' not in guess:
                 suggested.append(title)
 
