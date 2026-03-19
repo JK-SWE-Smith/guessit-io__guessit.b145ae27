@@ -378,19 +378,10 @@ class PreferTitleWithYear(Rule):
                         with_year.append(title_match)
 
         to_tag = []
-        if with_year_in_group:
-            title_values = {title_match.value for title_match in with_year_in_group}
-            to_tag.extend(with_year_in_group)
-        elif with_year:
-            title_values = {title_match.value for title_match in with_year}
-            to_tag.extend(with_year)
-        else:
-            title_values = {title_match.value for title_match in titles}
 
         to_remove = []
         for title_match in titles:
-            if title_match.value not in title_values:
-                to_remove.append(title_match)
+            pass
         if to_remove or to_tag:
             return to_remove, to_tag
         return False
