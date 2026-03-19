@@ -48,8 +48,9 @@ class Mimetype(CustomRule):
         matches.append(Match(len(matches.input_string), len(matches.input_string), name='mimetype', value=mime))
 
     @property
+    @property
     def properties(self):
         """
         Properties for this rule.
         """
-        return {'mimetype': [None]}
+        return {'mimetype': str}
