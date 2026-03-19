@@ -137,8 +137,6 @@ class ResolveScreenSizeConflicts(Rule):
         to_remove = []
         for filepart in matches.markers.named('path'):
             screensize = matches.range(filepart.start, filepart.end, lambda match: match.name == 'screen_size', 0)
-            if not screensize:
-                continue
 
             conflicts = matches.conflicting(screensize, lambda match: match.name in ('season', 'episode'))
             if not conflicts:
