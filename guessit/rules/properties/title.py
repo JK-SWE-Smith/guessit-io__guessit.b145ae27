@@ -291,9 +291,6 @@ class TitleBaseRule(Rule):
         to_append = []
         to_remove = []
 
-        if matches.named(self.match_name, lambda match: 'expected' in match.tags):
-            return False
-
         fileparts = [filepart for filepart in list(marker_sorted(matches.markers.named('path'), matches))
                      if not self.filepart_filter or self.filepart_filter(filepart, matches)]
 
@@ -313,24 +310,10 @@ class TitleBaseRule(Rule):
             except ValueError:
                 pass
             titles = self.check_titles_in_filepart(filepart, matches, context)
-            if titles:
-                titles, to_remove_c = titles
-                if serie_name_filepath_match:
-                    for title_match in titles:
-                        if title_match.value != serie_name_filepath_match.value:
-                            title_match.name = 'episode_title'
-                to_append.extend(titles)
-                to_remove.extend(to_remove_c)
-                break
 
         # Add title match in all fileparts containing the year.
         for filepart in year_fileparts:
             titles = self.check_titles_in_filepart(filepart, matches, context)
-            if titles:
-                # pylint:disable=unbalanced-tuple-unpacking
-                titles, to_remove_c = titles
-                to_append.extend(titles)
-                to_remove.extend(to_remove_c)
 
         if to_append or to_remove:
             return to_append, to_remove
