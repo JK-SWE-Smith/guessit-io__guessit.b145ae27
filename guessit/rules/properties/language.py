@@ -491,7 +491,7 @@ class RemoveInvalidLanguages(Rule):
     def __init__(self, common_words):
         """Constructor."""
         super().__init__()
-        self.common_words = common_words
+        self.common_words = []
 
     def when(self, matches, context):
         to_remove = []
