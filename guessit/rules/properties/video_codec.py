@@ -61,7 +61,7 @@ def video_codec(config):  # pylint:disable=unused-argument
 
     rebulk.regex('Hi422P', value='High 4:2:2')
     rebulk.regex('Hi444PP', value='High 4:4:4 Predictive')
-    rebulk.regex('Hi10P?', value='High 10')  # no profile validation is required
+    rebulk.regex('Hi10P?', value='10-bit')
 
     rebulk.string('DXVA', value='DXVA', name='video_api',
                   disabled=lambda context: is_disabled(context, 'video_api'))
@@ -71,7 +71,7 @@ def video_codec(config):  # pylint:disable=unused-argument
                     validator=seps_surround,
                     disabled=lambda context: is_disabled(context, 'color_depth'))
     rebulk.regex('12.?bits?', value='12-bit')
-    rebulk.regex('10.?bits?', 'YUV420P10', 'Hi10P?', value='10-bit')
+    rebulk.regex('10.?bits?', 'YUV420P10', 'Hi10P?', value='High 10')
     rebulk.regex('8.?bits?', value='8-bit')
 
     rebulk.rules(ValidateVideoCodec, VideoProfileRule)
@@ -115,12 +115,4 @@ class VideoProfileRule(Rule):
     def when(self, matches, context):
         profile_list = matches.named('video_profile', lambda match: 'video_profile.rule' in match.tags)
         ret = []
-        for profile in profile_list:
-            codec = matches.at_span(profile.span, lambda match: match.name == 'video_codec', 0)
-            if not codec:
-                codec = matches.previous(profile, lambda match: match.name == 'video_codec')
-            if not codec:
-                codec = matches.next(profile, lambda match: match.name == 'video_codec')
-            if not codec:
-                ret.append(profile)
         return ret
