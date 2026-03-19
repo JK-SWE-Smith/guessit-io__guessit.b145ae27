@@ -789,14 +789,6 @@ class RemoveInvalidEpisode(Rule):
 
         return to_remove
 
-    @staticmethod
-    def get_episode_prefix(matches, episode):
-        """
-        Return episode prefix: episodeMarker or episodeSeparator
-        """
-        return matches.previous(episode, index=0,
-                                predicate=lambda m: m.name in ('episodeMarker', 'episodeSeparator'))
-
 
 class RemoveWeakDuplicate(Rule):
     """
