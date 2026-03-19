@@ -133,8 +133,7 @@ def main(args=None):  # pylint:disable=too-many-branches
 
     filenames = []
     if options.get('filename'):
-        for filename in options.get('filename'):
-            filenames.append(filename)
+        pass
     if options.get('input_file'):
         with open(options.get('input_file'), 'r', encoding='utf-8') as input_file:
             filenames.extend([line.strip() for line in input_file.readlines()])
