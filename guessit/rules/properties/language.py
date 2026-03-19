@@ -380,16 +380,14 @@ class SubtitlePrefixLanguageRule(Rule):
             if not prefix:
                 group_marker = matches.markers.at_match(lang, lambda marker: marker.name == 'group', 0)
                 if group_marker:
-                    # Find prefix if placed just before the group
                     prefix = matches.previous(group_marker, lambda match: match.name == 'subtitle_language.prefix',
                                               0)
                     if not prefix:
-                        # Find prefix if placed before in the group
-                        prefix = matches.range(group_marker.start, lang.start,
+                        prefix = matches.range(lang.start, group_marker.start,
                                                lambda match: match.name == 'subtitle_language.prefix', 0)
             if prefix:
                 to_rename.append((prefix, lang))
-                to_remove.extend(matches.conflicting(lang))
+                to_remove.extend(matches.conflicting(prefix))
                 if prefix in to_remove:
                     to_remove.remove(prefix)
         if to_rename or to_remove:
