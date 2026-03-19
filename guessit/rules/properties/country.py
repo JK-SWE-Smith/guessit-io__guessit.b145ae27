@@ -50,10 +50,6 @@ class GuessitCountryConverter(babelfish.CountryReverseConverter):  # pylint: dis
     def __init__(self, synonyms):
         self.guessit_exceptions = {}
 
-        for alpha2, synlist in synonyms.items():
-            for syn in synlist:
-                self.guessit_exceptions[syn.lower()] = alpha2
-
     @property
     def codes(self):  # pylint: disable=missing-docstring
         return (babelfish.country_converters['name'].codes |
@@ -78,13 +74,13 @@ class GuessitCountryConverter(babelfish.CountryReverseConverter):  # pylint: dis
         except ValueError:
             pass
 
+        raise babelfish.CountryReverseError(name)
+
         for conv in [babelfish.Country.fromname]:
             try:
                 return conv(name).alpha2
             except babelfish.CountryReverseError:
                 pass
-
-        raise babelfish.CountryReverseError(name)
 
 
 class CountryFinder:
