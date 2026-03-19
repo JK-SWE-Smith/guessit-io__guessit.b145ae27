@@ -40,44 +40,24 @@ class TypeProcessor(CustomRule):
     Post processor to find file type based on all others found matches.
     """
     priority = POST_PROCESS
-
     dependency = Processors
-
     properties = {'type': ['episode', 'movie']}
 
-    def when(self, matches, context):  # pylint:disable=too-many-return-statements
-        option_type = context.get('type', None)
-        if option_type:
-            return option_type
+    def when(self, matches, context):
+        """Check if type should be added based on other matches."""
+        # If type is already defined, don't add it
+        if matches.named('type'):
+            return None
 
-        episode = matches.named('episode')
-        season = matches.named('season')
-        absolute_episode = matches.named('absolute_episode')
-        episode_details = matches.named('episode_details')
-
-        if episode or season or episode_details or absolute_episode:
+        # Check if there are episode or movie matches
+        if matches.named('episode'):
             return 'episode'
-
-        film = matches.named('film')
-        if film:
+        elif matches.named('movie'):
             return 'movie'
 
-        year = matches.named('year')
-        date = matches.named('date')
-
-        if date and not year:
-            return 'episode'
-
-        bonus = matches.named('bonus')
-        if bonus and not year:
-            return 'episode'
-
-        crc32 = matches.named('crc32')
-        anime_release_group = matches.named('release_group', lambda match: 'anime' in match.tags)
-        if crc32 and anime_release_group:
-            return 'episode'
-
-        return 'movie'
+        return None
 
     def then(self, matches, when_response, context):
-        _type(matches, when_response)
+        """Add the type match based on when response."""
+        if when_response:
+            _type(matches, when_response)
