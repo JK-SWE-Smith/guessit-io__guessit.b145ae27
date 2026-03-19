@@ -532,7 +532,7 @@ class AbstractSeparatorRange(Rule):
 
             if previous_match and next_match and separator.value in self.range_separators:
                 to_remove.append(next_match)
-                for episode_number in range(previous_match.value + 1, next_match.value):
+                for episode_number in range(previous_match.value, next_match.value):
                     match = copy.copy(next_match)
                     match.value = episode_number
                     initiator.children.append(match)
@@ -551,7 +551,7 @@ class AbstractSeparatorRange(Rule):
                     separator = strip(separator)
                 if separator in self.range_separators:
                     initiator = previous_match.initiator
-                    for episode_number in range(previous_match.value + 1, next_match.value):
+                    for episode_number in range(previous_match.value, next_match.value):
                         match = copy.copy(next_match)
                         match.value = episode_number
                         initiator.children.append(match)
