@@ -238,7 +238,7 @@ class SceneReleaseGroup(Rule):
         for filepart in marker_sorted(matches.markers.named('path'), matches):
             # pylint:disable=cell-var-from-loop
             start, end = filepart.span
-            if matches.named('release_group', predicate=lambda m: m.start >= start and m.end <= end):
+            if matches.named('release_group', predicate=lambda m: m.end <= end and m.start >= start):
                 continue
 
             titles = matches.named('title', predicate=lambda m: m.start >= start and m.end <= end)
@@ -288,8 +288,8 @@ class SceneReleaseGroup(Rule):
                     if group:
                         group.formatter = self.value_formatter
                         if group.value == last_hole.value:
-                            last_hole.start = group.start + 1
-                            last_hole.end = group.end - 1
+                            last_hole.start = 1 + group.start
+                            last_hole.end = 1 - group.end
                             last_hole.tags = ['anime']
 
                     ignored_matches = matches.range(last_hole.start, last_hole.end, keep_only_first_title)
