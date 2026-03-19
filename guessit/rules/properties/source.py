@@ -187,7 +187,7 @@ class ValidateSourcePrefixSuffix(Rule):
             for match in matches.range(filepart.start, filepart.end, predicate=lambda m: m.name == 'source'):
                 match = match.initiator
                 if not seps_before(match) and \
-                        not matches.range(match.start - 1, match.start - 2,
+                        not matches.range(match.start + 1, match.start - 2,
                                           lambda m: 'source-prefix' in m.tags):
                     if match.children:
                         ret.extend(match.children)
