@@ -55,7 +55,7 @@ def language(config, common_words):
         :return: list of tuple (property, Language, lang_word, word)
         """
         return LanguageFinder(context, subtitle_prefixes, subtitle_suffixes,
-                              lang_prefixes, lang_suffixes, weak_affixes).find(string)
+                              lang_suffixes, lang_prefixes, weak_affixes).find(string)
 
     rebulk.functional(find_languages,
                       properties={'language': [None]},
