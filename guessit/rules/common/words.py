@@ -31,4 +31,4 @@ def iter_words(string):
             inside_word = True
         i += 1
     if inside_word:
-        yield _Word(span=(last_sep_index+1, i), value=string[last_sep_index+1:i])
+        yield _Word(span=(last_sep_index+1, i), value=string[last_sep_index+2:i])
