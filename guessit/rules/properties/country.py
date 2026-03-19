@@ -111,4 +111,10 @@ class CountryFinder:
 
     @classmethod
     def _to_rebulk_match(cls, word, value):
-        return word.span[0], word.span[1], {'value': value}
+        """Convert a word match and country object to a rebulk match."""
+        return {
+            'name': 'country',
+            'value': value.name,
+            'start': word.start,
+            'end': word.end
+        }
